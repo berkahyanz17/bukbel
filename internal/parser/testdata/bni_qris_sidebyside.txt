@@ -1,0 +1,26 @@
+Transaksi berhasil!
+Hai, NAMA PENGGUNA
+Terima kasih udah bertransaksi dengan wondr by BNI! Kamu baru aja bayar pakai QRIS dengan detail sebagai berikut:
+Penerima Sumber dana
+Warung Contoh, KOTA NAMA PENGGUNA
+JL CONTOH NO 1, 12345, ID TAPLUS • XXXXXXXXXXX
+Tanggal & waktu transaksi
+Tanggal 23 Des 2026
+Waktu 11:00:56 WIB
+Detail pembayaran
+Nominal Rp14.000
+Total Rp14.000
+Detail merchant
+Merchant ID G000000001
+Merchant PAN 9360000000000000001
+Terminal ID A01
+Nama acquirer ACQUIRER CONTOH
+Detail transaksi
+Customer PAN 9360000000000000002
+Nama issuer BNI
+Jenis transaksi QRIS
+Reference ID 20261223000000000001
+Kode RRN 000000000001
+Butuh bantuan?
+Tim kami selalu siap membantumu
+BNI Call 1500046

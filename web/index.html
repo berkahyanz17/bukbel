@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>bukbel</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --series-1: #257de0;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --good: #006c10;
+  --bad: #dc3c3d;
+  --ghost: rgba(11, 11, 11, 0.05);
+  --focus: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --series-1: #338ced;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --good: #53c556;
+    --bad: #eb6263;
+    --ghost: rgba(255, 255, 255, 0.07);
+    --focus: #338ced;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface-1: #191919;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --series-1: #338ced;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10);
+  --good: #53c556;
+  --bad: #eb6263;
+  --ghost: rgba(255, 255, 255, 0.07);
+  --focus: #338ced;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body {
+  margin: 0;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text-primary);
+  background: var(--page);
+}
+.wrap { max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.brand { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+.brand small { font-weight: 400; color: var(--text-secondary); font-size: 13px; margin-left: 8px; }
+.actions { display: flex; gap: 8px; }
+.btn {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 12px; cursor: pointer;
+}
+.btn:hover { background: var(--ghost); }
+.btn[aria-pressed="true"] { border-color: var(--text-primary); font-weight: 600; }
+
+.banner {
+  border: 1px solid var(--border); background: var(--surface-1); border-radius: 8px;
+  padding: 8px 12px; margin-bottom: 12px; color: var(--text-secondary);
+}
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.filters label { color: var(--text-secondary); margin-right: 2px; }
+.filters select {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+}
+.seg { display: inline-flex; gap: 4px; margin-left: 4px; }
+
+.card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+}
+.card h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.card .sub { margin: 0 0 12px; color: var(--text-secondary); font-size: 13px; }
+
+.top { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.card { min-width: 0; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 24px; font-weight: 600; margin-top: 4px; }
+.tile .note { color: var(--text-secondary); font-size: 12px; margin-top: 2px; min-height: 17px; }
+.hero .value { font-size: 48px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; margin-top: 6px; }
+.delta { font-weight: 600; }
+.delta.good { color: var(--good); }
+.delta.bad { color: var(--bad); }
+
+.grid2 { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+
+/* monthly chart */
+#monthly { width: 100%; }
+#monthly svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg .gridline { stroke: var(--grid); stroke-width: 1; }
+svg .baseline { stroke: var(--axis); stroke-width: 1; }
+svg .tick { fill: var(--text-secondary); font-size: 11px; }
+svg .vlabel { fill: var(--text-primary); font-size: 11px; font-weight: 600; }
+svg .ref { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+svg .reflabel { fill: var(--text-secondary); font-size: 11px; }
+svg .bar { fill: var(--series-1); opacity: 0.45; transition: opacity .12s; }
+svg .col { cursor: pointer; outline: none; }
+svg .col:hover .bar, svg .col:focus .bar { opacity: 0.8; }
+svg .col.sel .bar { opacity: 1; }
+svg .col .hit { fill: transparent; stroke: none; }
+svg .col:focus-visible .hit { stroke: var(--focus); stroke-width: 2; }
+
+details.tv { margin-top: 12px; }
+details.tv summary { cursor: pointer; color: var(--text-secondary); }
+
+/* category rows */
+.cats { display: grid; gap: 6px; }
+.catrow {
+  display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px;
+  padding: 4px 6px; margin: 0 -6px; border-radius: 8px;
+}
+.catrow:hover, .catrow:focus { background: var(--ghost); outline: none; }
+.catrow:focus-visible { outline: 2px solid var(--focus); }
+.catname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barwrap { display: flex; align-items: center; min-width: 0; }
+.cbar { flex: none; height: 12px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+.cval { margin-left: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 500; font-size: 13px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.in { color: var(--good); }
+td.merchant { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.more { margin-top: 12px; }
+.empty { color: var(--text-secondary); padding: 16px 0; }
+
+/* tooltip */
+.tip {
+  position: fixed; z-index: 10; pointer-events: none; display: none;
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, .12); min-width: 140px;
+}
+.tip .tv { font-size: 16px; font-weight: 650; }
+.tip .tl { color: var(--text-secondary); font-size: 12px; margin-top: 1px; }
+
+/* gate */
+#gate { display: grid; place-items: center; min-height: 70vh; }
+#gate form { width: min(360px, 100%); }
+#gate h1 { font-size: 20px; margin: 0 0 4px; }
+#gate p { margin: 0 0 14px; color: var(--text-secondary); }
+#gate input {
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--page); margin-bottom: 10px;
+}
+#gate .btn { width: 100%; padding: 10px 12px; font-weight: 600; }
+#gate .err { color: var(--bad); min-height: 20px; margin-top: 8px; font-size: 13px; }
+
+footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
+.hidden { display: none !important; }
+.loading #app { opacity: .6; transition: opacity .15s; }
+
+@media (max-width: 800px) {
+  .top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { grid-column: 1 / -1; }
+  .hero .value { font-size: 36px; }
+  .tile .value { font-size: 19px; }
+  .catrow { grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 800px) { #tx th:nth-child(3), #tx td:nth-child(3) { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">bukbel<small id="gen"></small></div>
+    <div class="actions">
+      <button class="btn" id="theme" type="button" aria-label="Toggle dark mode">Theme</button>
+      <button class="btn hidden" id="lock" type="button">Lock</button>
+    </div>
+  </header>
+
+  <section id="gate" class="hidden">
+    <form id="gateform" autocomplete="off">
+      <h1>Locked</h1>
+      <p>Enter the passphrase to decrypt your data in this browser. Nothing is sent anywhere.</p>
+      <input id="pass" type="password" aria-label="Passphrase" placeholder="Passphrase" autocomplete="current-password" required>
+      <button class="btn" type="submit" id="unlockbtn">Unlock</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+  </section>
+
+  <main id="app" class="hidden">
+    <div class="banner hidden" id="demo">Demo mode: this is generated fake data, not your transactions.</div>
+
+    <div class="filters" role="group" aria-label="Filters">
+      <label for="month">Month</label>
+      <select id="month"></select>
+      <span class="seg" role="group" aria-label="Chart range">
+        <button class="btn" type="button" data-range="6" aria-pressed="false">6 months</button>
+        <button class="btn" type="button" data-range="12" aria-pressed="true">12 months</button>
+      </span>
+    </div>
+
+    <div class="top">
+      <div class="card tile hero">
+        <div class="label" id="heroLabel">Spent</div>
+        <div class="value" id="heroValue">-</div>
+        <div class="note" id="heroNote"></div>
+      </div>
+      <div class="card tile"><div class="label">Money in</div><div class="value" id="tIn">-</div><div class="note" id="tInN"></div></div>
+      <div class="card tile"><div class="label">Transactions</div><div class="value" id="tCnt">-</div><div class="note" id="tCntN"></div></div>
+      <div class="card tile"><div class="label">Uncategorized</div><div class="value" id="tUnc">-</div><div class="note" id="tUncN"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Monthly spending</h2>
+        <p class="sub" id="monthlySub">Click a month to select it.</p>
+        <div id="monthly"></div>
+        <details class="tv"><summary>Table view</summary><div class="tablewrap" id="monthlyTable"></div></details>
+      </div>
+
+      <div class="card">
+        <h2 id="catTitle">By category</h2>
+        <p class="sub">Share of spending in the selected month.</p>
+        <div class="cats" id="cats"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="txTitle">Transactions</h2>
+        <p class="sub" id="txSub"></p>
+        <div class="tablewrap"><table id="tx"></table></div>
+        <button class="btn more hidden" id="more" type="button">Show all</button>
+      </div>
+    </div>
+    <footer id="foot"></footer>
+  </main>
+</div>
+<div class="tip" id="tip" role="presentation"></div>
+
+<script>
+"use strict";
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const el = (tag, props = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else e.setAttribute(k, v);
+    }
+    for (const c of kids) e.append(c);
+    return e;
+  };
+  const svgEl = (tag, attrs = {}) => {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    return e;
+  };
+  const safe = (fn) => { try { return fn(); } catch { return null; } };
+
+  const state = { data: null, months: new Map(), sel: null, range: 12, showAll: false };
+
+  /* ---------- theme ---------- */
+  const root = document.documentElement;
+  const savedTheme = safe(() => localStorage.getItem("bukbel-theme"));
+  if (savedTheme === "light" || savedTheme === "dark") root.setAttribute("data-theme", savedTheme);
+  $("#theme").addEventListener("click", () => {
+    const isDark = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+    const next = isDark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    safe(() => localStorage.setItem("bukbel-theme", next));
+  });
+
+  /* ---------- formatting ---------- */
+  let cur = "IDR", scale = 1, digits = 0;
+  const money = (v) => new Intl.NumberFormat(undefined, {
+    style: "currency", currency: cur, minimumFractionDigits: digits, maximumFractionDigits: digits,
+  }).format(v / scale);
+  const compact = (v) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(v / scale);
+  const fullNum = (v) => new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(v / scale);
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthLabel = (k) => MON[+k.slice(5, 7) - 1] + " " + k.slice(0, 4);
+  const monthShort = (k) => MON[+k.slice(5, 7) - 1];
+  const shiftMonth = (k, d) => {
+    const n = +k.slice(0, 4) * 12 + (+k.slice(5, 7) - 1) + d;
+    return String(Math.floor(n / 12)).padStart(4, "0") + "-" + String((n % 12) + 1).padStart(2, "0");
+  };
+
+  /* ---------- tooltip ---------- */
+  const tip = $("#tip");
+  function showTip(x, y, value, label) {
+    tip.replaceChildren(el("div", { class: "tv", text: value }), el("div", { class: "tl", text: label }));
+    tip.style.display = "block";
+    const r = tip.getBoundingClientRect();
+    const nx = Math.min(Math.max(8, x + 14), innerWidth - r.width - 8);
+    const ny = Math.min(Math.max(8, y - r.height - 10), innerHeight - r.height - 8);
+    tip.style.left = nx + "px";
+    tip.style.top = ny + "px";
+  }
+  const hideTip = () => { tip.style.display = "none"; };
+  const showTipAt = (node, value, label) => {
+    const b = node.getBoundingClientRect();
+    showTip(b.left + b.width / 2, b.top + 8, value, label);
+  };
+
+  /* ---------- data ---------- */
+  function ingest(data) {
+    cur = data.currency || "IDR";
+    scale = data.scale || 1;
+    digits = data.digits || 0;
+    state.data = data;
+    state.months = new Map();
+    for (const x of data.tx) {
+      const k = x.t.slice(0, 7);
+      let b = state.months.get(k);
+      if (!b) { b = { key: k, spent: 0, income: 0, count: 0, uncat: 0, cats: new Map(), tx: [] }; state.months.set(k, b); }
+      b.tx.push(x);
+      if (x.d === "out") {
+        b.spent += x.a; b.count++;
+        if (x.c === "uncategorized") b.uncat++;
+        const c = b.cats.get(x.c) || { sum: 0, n: 0 };
+        c.sum += x.a; c.n++;
+        b.cats.set(x.c, c);
+      } else {
+        b.income += x.a;
+      }
+    }
+    const keys = [...state.months.keys()].sort();
+    state.latest = keys[keys.length - 1] || null;
+    state.sel = state.latest;
+  }
+  const monthData = (k) => state.months.get(k) || { key: k, spent: 0, income: 0, count: 0, uncat: 0, cats: new Map(), tx: [] };
+  const viewKeys = () => {
+    const out = [];
+    for (let i = state.range - 1; i >= 0; i--) out.push(shiftMonth(state.latest, -i));
+    return out;
+  };
+
+  /* ---------- render: tiles ---------- */
+  function renderTiles() {
+    const m = monthData(state.sel);
+    const prev = monthData(shiftMonth(state.sel, -1));
+    $("#heroLabel").textContent = "Spent in " + monthLabel(state.sel);
+    $("#heroValue").textContent = money(m.spent);
+    const note = $("#heroNote");
+    note.replaceChildren();
+    if (prev.spent > 0) {
+      const pct = ((m.spent - prev.spent) / prev.spent) * 100;
+      const up = pct > 0;
+      const d = el("span", { class: "delta " + (up ? "bad" : "good"), text: (up ? "▲ " : "▼ ") + Math.abs(pct).toFixed(0) + "%" });
+      note.append(d, document.createTextNode(" vs " + monthShort(prev.key)));
+    } else {
+      note.textContent = "No earlier month to compare";
+    }
+    $("#tIn").textContent = money(m.income);
+    $("#tInN").textContent = "Incoming transfers";
+    $("#tCnt").textContent = String(m.count);
+    $("#tCntN").textContent = m.count ? "Avg " + money(m.spent / m.count) : "";
+    $("#tUnc").textContent = String(m.uncat);
+    $("#tUncN").textContent = m.uncat ? "Add rules in categories.json" : "All categorized";
+  }
+
+  /* ---------- render: monthly chart ---------- */
+  function niceScale(v) {
+    const raw = Math.max(v, 1) / 4;
+    const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const f = raw / p;
+    const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+    return { step, max: step * Math.ceil(v / step) };
+  }
+
+  function drawMonthly() {
+    const host = $("#monthly");
+    host.replaceChildren();
+    const keys = viewKeys();
+    const list = keys.map(monthData);
+    const W = Math.max(300, host.clientWidth), H = 250;
+    const mg = { l: 46, r: 78, t: 18, b: 28 };
+    const iw = W - mg.l - mg.r, ih = H - mg.t - mg.b;
+    const { step, max } = niceScale(Math.max(...list.map((x) => x.spent), 1));
+    const y = (v) => mg.t + ih - (v / max) * ih;
+
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Monthly spending, last " + state.range + " months. See the table view for values." });
+
+    for (let v = 0; v <= max + 1e-9; v += step) {
+      const yy = y(v);
+      if (v > 0) svg.append(svgEl("line", { class: "gridline", x1: mg.l, x2: mg.l + iw, y1: yy, y2: yy }));
+      const t = svgEl("text", { class: "tick", x: mg.l - 8, y: yy + 4, "text-anchor": "end" });
+      t.textContent = v === 0 ? "0" : compact(v);
+      svg.append(t);
+    }
+    svg.append(svgEl("line", { class: "baseline", x1: mg.l, x2: mg.l + iw, y1: y(0), y2: y(0) }));
+
+    const slot = iw / list.length;
+    const bw = Math.min(24, slot * 0.6);
+    list.forEach((m, i) => {
+      const x = mg.l + i * slot + (slot - bw) / 2;
+      const h = (m.spent / max) * ih;
+      const g = svgEl("g", {
+        class: "col" + (m.key === state.sel ? " sel" : ""),
+        tabindex: "0", role: "button",
+        "aria-label": monthLabel(m.key) + ": " + money(m.spent) + ", " + m.count + " transactions",
+        "aria-pressed": m.key === state.sel ? "true" : "false",
+      });
+      g.append(svgEl("rect", { class: "hit", x: mg.l + i * slot, y: mg.t, width: slot, height: ih + 4 }));
+      if (h > 0) {
+        const r = Math.min(4, h), yt = y(m.spent);
+        g.append(svgEl("path", {
+          class: "bar",
+          d: `M${x},${yt + h} L${x},${yt + r} Q${x},${yt} ${x + r},${yt} L${x + bw - r},${yt} Q${x + bw},${yt} ${x + bw},${yt + r} L${x + bw},${yt + h} Z`,
+        }));
+      }
+      const lx = mg.l + i * slot + slot / 2;
+      const showLbl = slot >= 34 || i % 2 === (list.length - 1) % 2;
+      if (showLbl) {
+        const t = svgEl("text", { class: "tick", x: lx, y: H - 8, "text-anchor": "middle" });
+        t.textContent = monthShort(m.key) + (m.key.endsWith("-01") || i === 0 ? " '" + m.key.slice(2, 4) : "");
+        svg.append(t);
+      }
+      const show = () => showTipAt(g, money(m.spent), monthLabel(m.key) + " · " + m.count + " transactions");
+      g.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, money(m.spent), monthLabel(m.key) + " · " + m.count + " transactions"));
+      g.addEventListener("pointerleave", hideTip);
+      g.addEventListener("focus", show);
+      g.addEventListener("blur", hideTip);
+      g.addEventListener("click", () => select(m.key));
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(m.key); } });
+      svg.append(g);
+    });
+
+    // average reference line: over the bars, labelled with name and number
+    const nz = list.filter((x) => x.spent > 0);
+    if (nz.length > 1) {
+      const avg = nz.reduce((s, x) => s + x.spent, 0) / nz.length;
+      svg.append(svgEl("line", { class: "ref", x1: mg.l, x2: mg.l + iw, y1: y(avg), y2: y(avg) }));
+      const t = svgEl("text", { class: "reflabel", x: mg.l + iw + 8, y: y(avg) + 4 });
+      t.textContent = "Avg " + compact(avg);
+      svg.append(t);
+    }
+
+    // value label on the selected month only
+    const si = keys.indexOf(state.sel);
+    if (si >= 0 && list[si].spent > 0) {
+      const t = svgEl("text", { class: "vlabel", x: mg.l + si * slot + slot / 2, y: y(list[si].spent) - 6, "text-anchor": "middle" });
+      t.textContent = compact(list[si].spent);
+      svg.append(t);
+    }
+    host.append(svg);
+
+    // table view
+    const tbl = el("table");
+    tbl.append(el("thead", {}, el("tr", {},
+      el("th", { text: "Month" }), el("th", { class: "num", text: "Spent" }),
+      el("th", { class: "num", text: "Money in" }), el("th", { class: "num", text: "Transactions" }))));
+    const tb = el("tbody");
+    for (const m of list.slice().reverse()) {
+      tb.append(el("tr", {},
+        el("td", { text: monthLabel(m.key) }), el("td", { class: "num", text: money(m.spent) }),
+        el("td", { class: "num", text: money(m.income) }), el("td", { class: "num", text: String(m.count) })));
+    }
+    tbl.append(tb);
+    $("#monthlyTable").replaceChildren(tbl);
+  }
+
+  /* ---------- render: categories ---------- */
+  function drawCats() {
+    const m = monthData(state.sel);
+    $("#catTitle").textContent = "By category · " + monthLabel(state.sel);
+    const host = $("#cats");
+    host.replaceChildren();
+    let rows = [...m.cats.entries()].map(([name, v]) => ({ name, sum: v.sum, n: v.n })).sort((a, b) => b.sum - a.sum);
+    if (!rows.length) { host.append(el("div", { class: "empty", text: "No spending in this month." })); return; }
+    if (rows.length > 8) {
+      const rest = rows.slice(7);
+      rows = rows.slice(0, 7);
+      rows.push({ name: "Other", sum: rest.reduce((s, r) => s + r.sum, 0), n: rest.reduce((s, r) => s + r.n, 0) });
+    }
+    const top = rows[0].sum;
+    for (const r of rows) {
+      const share = ((r.sum / m.spent) * 100).toFixed(0) + "%";
+      const row = el("div", { class: "catrow", tabindex: "0", "aria-label": r.name + ": " + money(r.sum) + ", " + share + ", " + r.n + " transactions" });
+      row.append(el("div", { class: "catname", text: r.name }));
+      const bar = el("div", { class: "cbar" });
+      bar.style.width = `calc((100% - 124px) * ${(r.sum / top).toFixed(4)})`;
+      const wrap = el("div", { class: "barwrap" }, bar, el("span", { class: "cval", text: money(r.sum) }));
+      row.append(wrap);
+      const label = share + " of spending · " + r.n + " transactions";
+      const show = () => showTipAt(bar, money(r.sum), r.name + " · " + label);
+      row.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, money(r.sum), r.name + " · " + label));
+      row.addEventListener("pointerleave", hideTip);
+      row.addEventListener("focus", show);
+      row.addEventListener("blur", hideTip);
+      host.append(row);
+    }
+  }
+
+  /* ---------- render: transactions ---------- */
+  function drawTx() {
+    const m = monthData(state.sel);
+    $("#txTitle").textContent = "Transactions · " + monthLabel(state.sel);
+    $("#txSub").textContent = m.count + " spending and " + (m.tx.length - m.count) + " incoming, newest first.";
+    const sorted = m.tx.slice().sort((a, b) => (a.t < b.t ? 1 : -1));
+    const LIMIT = 25;
+    const shown = state.showAll ? sorted : sorted.slice(0, LIMIT);
+    const tbl = $("#tx");
+    tbl.replaceChildren();
+    if (!sorted.length) { tbl.append(el("caption", { class: "empty", text: "Nothing here." })); $("#more").classList.add("hidden"); return; }
+    tbl.append(el("thead", {}, el("tr", {},
+      el("th", { text: "Date" }), el("th", { text: "Merchant" }), el("th", { text: "Category" }), el("th", { class: "num", text: "Amount" }))));
+    const tb = el("tbody");
+    for (const x of shown) {
+      const isIn = x.d !== "out";
+      const date = x.t.slice(8, 10) + " " + MON[+x.t.slice(5, 7) - 1] + " " + x.t.slice(11, 16);
+      tb.append(el("tr", {},
+        el("td", { text: date }),
+        el("td", { class: "merchant", text: x.m || "-" }),
+        el("td", { text: isIn ? "income" : x.c }),
+        el("td", { class: "num" + (isIn ? " in" : ""), text: (isIn ? "+" : "") + money(x.a) })));
+    }
+    tbl.append(tb);
+    const more = $("#more");
+    if (sorted.length > LIMIT) {
+      more.classList.remove("hidden");
+      more.textContent = state.showAll ? "Show fewer" : "Show all " + sorted.length;
+    } else more.classList.add("hidden");
+  }
+
+  /* ---------- controls ---------- */
+  function fillMonthSelect() {
+    const sel = $("#month");
+    sel.replaceChildren();
+    const keys = [...state.months.keys()].sort().reverse();
+    for (const k of keys) sel.append(el("option", { value: k, text: monthLabel(k) }));
+    sel.value = state.sel;
+  }
+  function select(k) {
+    state.sel = k;
+    state.showAll = false;
+    $("#month").value = k;
+    renderAll();
+  }
+  function renderAll() {
+    hideTip();
+    renderTiles();
+    drawMonthly();
+    drawCats();
+    drawTx();
+  }
+  $("#month").addEventListener("change", (e) => select(e.target.value));
+  for (const b of document.querySelectorAll("[data-range]")) {
+    b.addEventListener("click", () => {
+      state.range = +b.dataset.range;
+      for (const o of document.querySelectorAll("[data-range]")) o.setAttribute("aria-pressed", String(o === b));
+      renderAll();
+    });
+  }
+  $("#more").addEventListener("click", () => { state.showAll = !state.showAll; drawTx(); });
+  new ResizeObserver(() => { if (state.data) drawMonthly(); }).observe($("#monthly"));
+
+  function show(data, demo) {
+    ingest(data);
+    if (!state.latest) { $("#gate").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#heroValue").textContent = "No data yet"; return; }
+    $("#gate").classList.add("hidden");
+    $("#app").classList.remove("hidden");
+    $("#lock").classList.toggle("hidden", demo);
+    $("#demo").classList.toggle("hidden", !demo);
+    $("#gen").textContent = data.generated ? "updated " + data.generated.slice(0, 16).replace("T", " ") : "";
+    $("#foot").textContent = data.tx.length + " transactions · amounts in " + cur;
+    fillMonthSelect();
+    renderAll();
+  }
+
+  /* ---------- decrypt ---------- */
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function decrypt(pass) {
+    const r = await fetch("data.enc.json", { cache: "no-store" });
+    if (!r.ok) throw new Error("data file not found");
+    const j = await r.json();
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64(j.salt), iterations: j.iter, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(j.iv) }, key, b64(j.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  $("#gateform").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("#unlockbtn"), err = $("#err");
+    err.textContent = "";
+    btn.disabled = true; btn.textContent = "Decrypting…";
+    try {
+      const data = await decrypt($("#pass").value);
+      safe(() => sessionStorage.setItem("bukbel-pass", $("#pass").value));
+      $("#pass").value = "";
+      show(data, false);
+    } catch (ex) {
+      err.textContent = ex && ex.message === "data file not found"
+        ? "No data file published yet. Run the sync workflow first."
+        : "Wrong passphrase, or the data file is corrupted.";
+    } finally {
+      btn.disabled = false; btn.textContent = "Unlock";
+    }
+  });
+  $("#lock").addEventListener("click", () => {
+    safe(() => sessionStorage.removeItem("bukbel-pass"));
+    location.reload();
+  });
+
+  /* ---------- demo data (fake, deterministic) ---------- */
+  function demoData() {
+    let seed = 20261221;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const cats = [
+      ["food", ["Warung Sederhana", "Kopi Kenangan", "GoFood", "Bakso Pak Eko", "Ayam Geprek"], 15000, 120000, 22],
+      ["grocery", ["Indomaret", "Alfamart", "Superindo", "Pasar Tradisional"], 30000, 450000, 10],
+      ["transport", ["Gojek", "Grab", "KAI Access", "Pertamina"], 10000, 150000, 12],
+      ["bills", ["PLN Token", "Indihome", "Telkomsel", "Spotify"], 50000, 700000, 4],
+      ["shopping", ["Tokopedia", "Shopee", "Uniqlo", "Gramedia"], 60000, 1100000, 4],
+      ["health", ["Apotek K24", "Klinik Sehat"], 25000, 400000, 2],
+      ["uncategorized", ["QR 8820193", "TRF ANTAR BANK", "MERCHANT 4471"], 10000, 250000, 3],
+    ];
+    const tx = [];
+    const END = "2026-12";
+    for (let mi = 13; mi >= 0; mi--) {
+      const k = shiftMonth(END, -mi);
+      const days = mi === 0 ? 21 : 28;
+      for (const [c, merchants, lo, hi, n] of cats) {
+        const count = Math.round(n * (0.7 + rnd() * 0.6) * (mi === 0 ? 0.7 : 1));
+        for (let i = 0; i < count; i++) {
+          const day = 1 + Math.floor(rnd() * days);
+          const a = Math.round((lo + rnd() * rnd() * (hi - lo)) / 1000) * 1000;
+          tx.push({ t: `${k}-${String(day).padStart(2, "0")}T${String(7 + Math.floor(rnd() * 15)).padStart(2, "0")}:${String(Math.floor(rnd() * 60)).padStart(2, "0")}:00+07:00`, a, d: "out", m: pick(merchants), c });
+        }
+      }
+      tx.push({ t: `${k}-01T09:00:00+07:00`, a: 3500000 + Math.round(rnd() * 5) * 100000, d: "in", m: "Monthly allowance", c: "income" });
+    }
+    return { v: 1, generated: "2026-12-21T16:00:00+07:00", currency: "IDR", scale: 1, digits: 0, tx };
+  }
+
+  /* ---------- boot ---------- */
+  (async () => {
+    if (new URLSearchParams(location.search).has("demo")) { show(demoData(), true); return; }
+    const saved = safe(() => sessionStorage.getItem("bukbel-pass"));
+    if (saved) {
+      try { show(await decrypt(saved), false); return; } catch { /* fall through to gate */ }
+    }
+    $("#gate").classList.remove("hidden");
+    $("#pass").focus();
+  })();
+})();
+</script>
+</body>
+</html>
