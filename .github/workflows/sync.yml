@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
 
 concurrency:
   group: sync
@@ -35,9 +37,9 @@ jobs:
 
   site:
     needs: sync
-    # rebuild the dashboard only when rows were added, or when run by hand
+    # rebuild the dashboard when rows were added, or on a manual run or a push
     # (!cancelled so rows added by a partially failed sync still get published)
-    if: ${{ !cancelled() && ((needs.sync.outputs.added != '' && needs.sync.outputs.added != '0') || github.event_name == 'workflow_dispatch') }}
+    if: ${{ !cancelled() && ((needs.sync.outputs.added != '' && needs.sync.outputs.added != '0') || github.event_name == 'workflow_dispatch' || github.event_name == 'push') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
