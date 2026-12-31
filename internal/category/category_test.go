@@ -43,3 +43,23 @@ func TestLoadErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestPrependWins(t *testing.T) {
+	base, _ := New([]Rule{{Match: "warteg", Category: "food"}})
+	merged, err := base.Prepend([]Rule{{Match: "Warteg X", Category: "meals"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := merged.Categorize("WARTEG x tegal"); got != "meals" {
+		t.Errorf("got %q", got)
+	}
+	if got := merged.Categorize("warteg y"); got != "food" {
+		t.Errorf("got %q", got)
+	}
+	if got := base.Categorize("warteg x"); got != "food" {
+		t.Errorf("Prepend must not change the original: %q", got)
+	}
+	if _, err := base.Prepend([]Rule{{Match: "a", Category: "income"}}); err == nil {
+		t.Error("reserved category must be rejected")
+	}
+}

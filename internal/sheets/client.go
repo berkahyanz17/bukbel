@@ -133,3 +133,34 @@ func (c *Client) Append(ctx context.Context, tab string, rows [][]any) error {
 	}
 	return nil
 }
+
+// CellUpdate sets one cell of a tab, for example Cell "G5".
+type CellUpdate struct {
+	Cell  string
+	Value string
+}
+
+const maxUpdatesPerCall = 500
+
+// BatchUpdate overwrites single cells. Values are written RAW, like Append.
+func (c *Client) BatchUpdate(ctx context.Context, tab string, updates []CellUpdate) error {
+	for start := 0; start < len(updates); start += maxUpdatesPerCall {
+		end := start + maxUpdatesPerCall
+		if end > len(updates) {
+			end = len(updates)
+		}
+		data := make([]map[string]any, 0, end-start)
+		for _, u := range updates[start:end] {
+			data = append(data, map[string]any{
+				"range":  quoteTab(tab) + "!" + u.Cell,
+				"values": [][]any{{u.Value}},
+			})
+		}
+		body := map[string]any{"valueInputOption": "RAW", "data": data}
+		u := c.base() + "/spreadsheets/" + url.PathEscape(c.SheetID) + "/values:batchUpdate"
+		if err := c.do(ctx, http.MethodPost, u, body, nil); err != nil {
+			return fmt.Errorf("update %s: %w", tab, err)
+		}
+	}
+	return nil
+}

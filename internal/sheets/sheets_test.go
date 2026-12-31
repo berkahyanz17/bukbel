@@ -134,3 +134,33 @@ func TestRows(t *testing.T) {
 		t.Errorf("unparsed row = %v", u)
 	}
 }
+
+func TestBatchUpdate(t *testing.T) {
+	var bodies []map[string]any
+	c := newClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/spreadsheets/SID/values:batchUpdate" {
+			t.Errorf("%s %s", r.Method, r.URL.Path)
+		}
+		var b map[string]any
+		json.NewDecoder(r.Body).Decode(&b)
+		bodies = append(bodies, b)
+		w.Write([]byte(`{}`))
+	})
+	ups := make([]CellUpdate, 0, 501)
+	for i := 0; i < 501; i++ {
+		ups = append(ups, CellUpdate{Cell: "G2", Value: "=HYPERLINK(1)"})
+	}
+	if err := c.BatchUpdate(context.Background(), "transactions", ups); err != nil {
+		t.Fatal(err)
+	}
+	if len(bodies) != 2 {
+		t.Fatalf("calls = %d, want 2 (500 + 1)", len(bodies))
+	}
+	if bodies[0]["valueInputOption"] != "RAW" {
+		t.Error("must write RAW so text is never a formula")
+	}
+	first := bodies[0]["data"].([]any)[0].(map[string]any)
+	if first["range"] != "'transactions'!G2" {
+		t.Errorf("range = %v", first["range"])
+	}
+}

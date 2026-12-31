@@ -195,6 +195,18 @@ Limits per run: it looks at the newest 1000 labeled emails and processes at most
 
 For runs on your computer, copy `.env.example` to `.env` and fill it in. bukbel reads `.env` from the folder you run it in; real environment variables override it. Use `GOOGLE_SA_KEY_FILE` for the service account key path (keep that file outside the project). `.env` is gitignored: never commit it. On GitHub Actions use repository secrets instead.
 
+
+## Your own category rules (categories tab)
+
+Add a tab named `categories` to the sheet with two columns: `match` and `category` (header row optional). Each run reads it before the rules file, so your rules win. Matching is case-insensitive and by substring, top to bottom.
+
+| match | category |
+| --- | --- |
+| griya | grocery |
+| j house | food |
+
+The same run also fixes old rows: any outgoing transaction whose category is exactly `uncategorized` gets the category your rules now give it. Rows you edited by hand, or that already have a category, are never touched. A missing `categories` tab is fine. The category `income` is reserved, and bad rows are ignored with a warning. With `DRY_RUN=1` the changes print as `RECAT` lines and nothing is written.
+
 ## Run
 
 ```

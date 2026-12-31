@@ -68,3 +68,14 @@ func (c *Categorizer) Categorize(merchant string) string {
 func normalize(s string) string {
 	return strings.Join(strings.Fields(strings.ToLower(s)), " ")
 }
+
+// Prepend returns a Categorizer in which extra rules are tried before this
+// one's, so they win. Both sets are already normalized and validated.
+func (c *Categorizer) Prepend(extra []Rule) (*Categorizer, error) {
+	pre, err := New(extra)
+	if err != nil {
+		return nil, err
+	}
+	rules := append(append([]Rule{}, pre.rules...), c.rules...)
+	return &Categorizer{rules: rules}, nil
+}

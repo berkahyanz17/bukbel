@@ -8,12 +8,14 @@ import (
 	"bukbel/internal/model"
 )
 
-// Tab names. The program writes only to Transactions and Unparsed; the
-// Summary tab belongs to the user.
+// Tab names. The program appends to Transactions, Unparsed and Skipped, and
+// only edits the category cell of uncategorized transactions. The Summary
+// and Categories tabs belong to the user.
 const (
 	TabTransactions = "transactions"
 	TabUnparsed     = "unparsed"
 	TabSkipped      = "skipped"
+	TabCategories   = "categories" // user-owned: match, category
 )
 
 // TransactionsHeader is the header row of the transactions tab.

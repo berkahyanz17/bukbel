@@ -56,13 +56,14 @@ type Pipeline struct {
 
 // Result counts what a run did.
 type Result struct {
-	Listed    int // messages matching the label
-	Known     int // already in the sheet, not fetched
-	Processed int // fetched and handled
-	Added     int // rows appended to transactions
-	Unparsed  int
-	Skipped   int
-	Failed    int // fetch errors; retried next run
+	Listed        int // messages matching the label
+	Known         int // already in the sheet, not fetched
+	Processed     int // fetched and handled
+	Added         int // rows appended to transactions
+	Unparsed      int
+	Skipped       int
+	Failed        int // fetch errors; retried next run
+	Recategorized int // old uncategorized rows given a category by your rules
 }
 
 type unparsedRec struct {
@@ -97,7 +98,7 @@ func buildQuery(label string, lookback int) (string, error) {
 // and appends the results. Safe to rerun: Gmail message ids in column A of
 // the transactions, unparsed and skipped tabs are the dedup key, and new
 // emails are never fetched twice.
-func (p *Pipeline) Run(ctx context.Context) (Result, error) {
+func (p *Pipeline) sync(ctx context.Context) (Result, error) {
 	var res Result
 	if p.Parsers == nil || p.Parsers.Len() == 0 {
 		return res, errors.New("no bank parsers are registered")

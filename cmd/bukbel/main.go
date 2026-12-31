@@ -116,7 +116,8 @@ func runSync(ctx context.Context, cfg config.Config, args []string, log *slog.Lo
 
 	res, runErr := p.Run(ctx)
 	// Written even when the run failed part-way: rows may already be in the sheet.
-	if err := githubOutput("added", strconv.Itoa(res.Added)); err != nil {
+	// "added" also counts re-categorized rows, so the dashboard rebuilds for them.
+	if err := githubOutput("added", strconv.Itoa(res.Added+res.Recategorized)); err != nil {
 		log.Warn("could not write GITHUB_OUTPUT", "err", err)
 	}
 	return runErr
