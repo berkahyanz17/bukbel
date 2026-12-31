@@ -22,5 +22,14 @@
   {"match": "tokopedia", "category": "shopping"},
   {"match": "shopee", "category": "shopping"},
   {"match": "apotek", "category": "health"},
-  {"match": "klinik", "category": "health"}
+  {"match": "klinik", "category": "health"},
+  {"match": "dkriuk", "category": "food"},
+  {"match": "fried chicken", "category": "food"},
+  {"match": "bubur", "category": "food"},
+  {"match": "kantin", "category": "food"},
+  {"match": "coffee", "category": "food"},
+  {"match": "steak", "category": "food"},
+  {"match": "padang", "category": "food"},
+  {"match": "smartfren", "category": "bills"},
+  {"match": "xxi", "category": "entertainment"}
 ]

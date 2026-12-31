@@ -73,3 +73,5 @@ Run `go vet`, `gofmt -l .` and `go test ./...` before calling any change done.
 - The spreadsheet must be shared with the service account's email or Sheets calls return 403/404.
 - Gmail message bodies are base64url, often multipart with HTML only. Decode in `gmail/decode.go`, convert HTML to text there, and keep parsers working on plain text.
 - Bank templates change without notice. A spike in `unparsed` rows means a template changed.
+
+- `.env` is loaded by `internal/config/dotenv.go` (stdlib, no expansion, real env wins). Only `.env.example` (no values) may be committed. Parse errors must never echo the offending line.

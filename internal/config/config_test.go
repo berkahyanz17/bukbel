@@ -44,7 +44,7 @@ func TestValidate(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected missing env error")
 	}
-	want := "missing required env: GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN, GOOGLE_SA_KEY_JSON, SHEET_ID"
+	want := "missing required env: GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN, GOOGLE_SA_KEY_JSON or GOOGLE_SA_KEY_FILE, SHEET_ID"
 	if err.Error() != want {
 		t.Errorf("got %q", err)
 	}

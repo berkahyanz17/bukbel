@@ -44,8 +44,14 @@ func run(ctx context.Context, args []string, log *slog.Logger) error {
 	if len(args) > 0 && args[0] != "" && args[0][0] != '-' {
 		cmd, args = args[0], args[1:]
 	}
+	if err := config.LoadDotEnv(".env", os.LookupEnv, os.Setenv); err != nil {
+		return err
+	}
 	cfg, err := config.Load(os.Getenv)
 	if err != nil {
+		return err
+	}
+	if err := cfg.ResolveKeyFile(os.ReadFile); err != nil {
 		return err
 	}
 	ctx, cancel := context.WithTimeout(ctx, runTimeout)

@@ -241,5 +241,6 @@ The recipient line has the payer's name glued to its end after HTML-to-text conv
 7. Build the `summary` tab formulas (the timestamp column is text like `2026-12-20T14:36:00+07:00`, so the month is `LEFT(B2,7)`).
 8. Push to a **private** repo, add the secrets, trigger the `sync` workflow by hand once.
 9. Optional dashboard: set `SITE_PASSPHRASE` (long and random), Settings -> Pages -> Source: GitHub Actions, run the workflow again.
-#   b u k b e l  
+#   b u k b e l 
+ 
  
