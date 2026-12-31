@@ -190,6 +190,11 @@ Optional env: `GMAIL_LABEL` (default `bukbel`), `TZ` (default `Asia/Jakarta`), `
 
 Limits per run: it looks at the newest 1000 labeled emails and processes at most 100 new ones; older ones are picked up on the following runs, so a first backfill drains over a few runs.
 
+
+## Local config (.env)
+
+For runs on your computer, copy `.env.example` to `.env` and fill it in. bukbel reads `.env` from the folder you run it in; real environment variables override it. Use `GOOGLE_SA_KEY_FILE` for the service account key path (keep that file outside the project). `.env` is gitignored: never commit it. On GitHub Actions use repository secrets instead.
+
 ## Run
 
 ```
@@ -236,3 +241,5 @@ The recipient line has the payer's name glued to its end after HTML-to-text conv
 7. Build the `summary` tab formulas (the timestamp column is text like `2026-12-20T14:36:00+07:00`, so the month is `LEFT(B2,7)`).
 8. Push to a **private** repo, add the secrets, trigger the `sync` workflow by hand once.
 9. Optional dashboard: set `SITE_PASSPHRASE` (long and random), Settings -> Pages -> Source: GitHub Actions, run the workflow again.
+#   b u k b e l  
+ 
