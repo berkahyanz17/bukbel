@@ -1,0 +1,16 @@
+Top-up berhasil!
+Hai, NAMA PENGGUNA
+Terima kasih udah memilih wondr by BNI untuk transaksi kamu! Kamu baru aja top-up e-Wallet dengan detail sebagai berikut:
+Penerima Sumber dana
+NAMA TEMAN CONTOH NAMA PENGGUNA
+GoPay • 62*******0000 TAPLUS • XXXXXXXXXXX
+Tanggal & waktu top-up
+Tanggal 16 Desember 2026
+Waktu 14:42:14 WIB
+Detail top-up
+Nominal Rp29.000
+Biaya transaksi Rp1.000
+Total Rp30.000
+Lainnya
+Ref ID 20261216000000000003
+Biaya transaksi sudah termasuk PPN (bila ada).

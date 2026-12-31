@@ -1,0 +1,23 @@
+Transfer berhasil!
+Hai, NAMA PENGGUNA
+Terima kasih sudah bertransaksi dengan wondr by BNI! Kamu baru aja transfer uang dengan detail sebagai berikut:
+Penerima Sumber dana
+BUDI CONTOH - NAMA PENGGUNA
+BCA • 0000000001 TAPLUS • XXXXXXXXXXX
+Tanggal & waktu transaksi
+Tanggal 23-Des-2026
+Waktu 12:38:56 WIB
+Nominal transaksi
+Nominal Rp44.000
+Biaya admin Rp2.500
+Total Rp46.500
+Metode transaksi
+Metode BI-FAST
+Tujuan transaksi Lainnya
+Lainnya
+Reference ID 20261223000000000001
+BIZ ID 20261223BNINIDJA0000000000000000
+Biaya transaksi sudah termasuk PPN (bila ada).
+Butuh bantuan?
+Tim kami selalu siap membantumu
+BNI Call 1500046

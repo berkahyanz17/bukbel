@@ -1,0 +1,17 @@
+Transaksi berhasil!
+Hai, NAMA PENGGUNA
+Terima kasih sudah bertransaksi dengan wondr by BNI! Kamu baru aja melakukan pembayaran pakai Virtual Account
+dengan detail sebagai berikut:
+Tujuan Sumber dana
+KAPAL CONTOH-Nama Pengguna NAMA PENGGUNA
+0000000000000001 TAPLUS • XXXXXXXXXXX
+Tanggal & waktu transaksi
+Tanggal 20-Des-2026
+Waktu 17:11 WIB
+Detail transaksi
+Nominal Rp322.200
+Biaya admin Rp2.000
+Total Rp324.200
+Lainnya
+Reference ID 20261220000000000004
+Catatan KAPAL CONTOH-Nama Pengguna0000000000000001

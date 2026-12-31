@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -127,5 +128,49 @@ func TestBNIRegistered(t *testing.T) {
 	}
 	if _, ok := r.Lookup("wondr@bni.co.id.evil.example"); ok {
 		t.Error("lookup must be exact")
+	}
+}
+
+func TestBNIOtherTypes(t *testing.T) {
+	wib := time.FixedZone("WIB", 7*3600)
+	tests := []struct {
+		file     string
+		merchant string
+		amount   int64
+		when     time.Time
+	}{
+		{"bni_transfer.txt", "Transfer ke BUDI CONTOH", 4650000, time.Date(2026, 12, 23, 12, 38, 56, 0, wib)},
+		{"bni_transfer_stacked.txt", "Transfer ke SITI CONTOH", 10250000, time.Date(2027, 1, 5, 9, 15, 0, 0, wib)},
+		{"bni_topup.txt", "Top-up GoPay", 3000000, time.Date(2026, 12, 16, 14, 42, 14, 0, wib)},
+		{"bni_va.txt", "VA KAPAL CONTOH", 32420000, time.Date(2026, 12, 20, 17, 11, 0, 0, wib)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.file, func(t *testing.T) {
+			r, err := BNI{}.Parse(Input{Text: fixture(t, tt.file)}, time.UTC)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.Merchant != tt.merchant || r.Amount != tt.amount || r.Currency != "IDR" || r.Direction != model.Out {
+				t.Errorf("got %+v", r)
+			}
+			if !r.Time.Equal(tt.when) {
+				t.Errorf("time = %v, want %v", r.Time, tt.when)
+			}
+		})
+	}
+}
+
+func TestBNIQuickAccessIsSkipped(t *testing.T) {
+	_, err := BNI{}.Parse(Input{Text: fixture(t, "bni_ewallet_quick.txt")}, time.UTC)
+	if !errors.Is(err, ErrSkip) {
+		t.Fatalf("err = %v, want a skip", err)
+	}
+}
+
+func TestBNIUnknownTypeStillUnparsed(t *testing.T) {
+	text := "Terima uang berhasil!\nHai, NAMA PENGGUNA\nKamu baru aja menerima uang\nTotal Rp10.000\n"
+	_, err := BNI{}.Parse(Input{Text: text}, time.UTC)
+	if err == nil || errors.Is(err, ErrSkip) || strings.Contains(err.Error(), "NAMA") {
+		t.Fatalf("err = %v", err)
 	}
 }

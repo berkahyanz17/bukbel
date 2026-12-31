@@ -81,7 +81,7 @@ bukbel/
     │   ├── parser.go             # Parser interface, Skip/ErrSkip, registry, Default()
     │   ├── money.go              # locale-aware amount -> int64 minor units
     │   ├── demo.go               # fake bank on a .invalid address: tests and a template
-    │   ├── bank_bni.go           # wondr by BNI: QRIS payments
+    │   ├── bank_bni.go           # wondr by BNI: QRIS, transfer, top-up, Virtual Account
     │   ├── bank_bni_test.go
     │   └── testdata/
     │       ├── bni_qris_sidebyside.txt   # REDACTED/fictional fixtures
@@ -219,9 +219,9 @@ Schedule lives in `.github/workflows/sync.yml` (default every 30 min, plus manua
 
 ## BNI (wondr) parser
 
-Sender: `wondr@bni.co.id`. Handles the "Transaksi berhasil!" email for **QRIS payments**: takes the `Total`, the date and time (`WIB`/`WITA`/`WIT`), and the recipient name under "Penerima" as the merchant. Direction is always `out`, currency `IDR`.
+Sender: `wondr@bni.co.id`. Handles four types, all money out, currency `IDR`: **QRIS payments** (merchant = recipient), **transfers** (`Transfer ke <name>`), **e-wallet top-ups** (`Top-up GoPay`) and **Virtual Account payments** (`VA <label>`). The amount is the `Total`, so admin fees count as spending. Date and time (`WIB`/`WITA`/`WIT`) come from the email. The "E-Wallet Quick Access" activation notice goes to the `skipped` tab.
 
-Not handled yet, on purpose: transfers, top-ups, incoming money, and anything else from that address (promos, notices). They are not guessed at: they land in the `unparsed` tab with a short reason, so you see them and can send an example. Once a type is known and boring (an OTP, a promo), a parser can mark it as skipped instead.
+Not handled yet, on purpose: incoming money, and anything else from that address (promos, notices). They are not guessed at: they land in the `unparsed` tab with a short reason, so you see them and can send an example. Once a type is known and boring (an OTP, a promo), a parser can mark it as skipped instead.
 
 The recipient line has the payer's name glued to its end after HTML-to-text conversion (the email puts them in two columns). The parser removes it using the name from the "Hai, <name>" greeting.
 

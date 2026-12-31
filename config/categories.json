@@ -1,4 +1,6 @@
 [
+  {"match": "transfer ke", "category": "transfer"},
+  {"match": "top-up", "category": "e-wallet"},
   {"match": "indomaret", "category": "grocery"},
   {"match": "alfamart", "category": "grocery"},
   {"match": "superindo", "category": "grocery"},
@@ -31,5 +33,6 @@
   {"match": "steak", "category": "food"},
   {"match": "padang", "category": "food"},
   {"match": "smartfren", "category": "bills"},
-  {"match": "xxi", "category": "entertainment"}
+  {"match": "xxi", "category": "entertainment"},
+  {"match": "pelni", "category": "transport"}
 ]

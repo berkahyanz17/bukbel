@@ -10,32 +10,51 @@ import (
 	"bukbel/internal/model"
 )
 
-// BNI parses "Transaksi berhasil!" emails from wondr by BNI.
+// BNI parses transaction emails from wondr by BNI.
 //
-// Supported so far: QRIS payments (money out). Other transaction types from
-// the same sender (transfers, top-ups, incoming money) have not been seen
-// yet, so they return an error and land in the unparsed tab on purpose.
-// Send a redacted example of each type to add it.
+// Supported (all money out): QRIS payments, transfers, e-wallet top-ups and
+// Virtual Account payments. The amount is the "Total", so admin fees count.
+// The e-wallet Quick Access activation notice is skipped (not a
+// transaction). Incoming money and any other type have not been seen yet, so
+// they return an error and land in the unparsed tab on purpose. Send a
+// redacted example of a new type to add it.
 type BNI struct{}
 
 const bniSender = "wondr@bni.co.id"
 
 var (
-	reBNIGreeting = regexp.MustCompile(`(?m)^Hai,\s*(.+?)\s*$`)
-	reBNIDate     = regexp.MustCompile(`Tanggal\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})`)
+	reBNIGreeting = regexp.MustCompile(`(?m)^[ \t]*Hai,[ \t]*(.+?)[ \t]*$`)
+	reBNIDate     = regexp.MustCompile(`Tanggal\s+(\d{1,2})[\s-]+([A-Za-z]+)[\s-]+(\d{4})`)
 	reBNITime     = regexp.MustCompile(`Waktu\s+(\d{1,2}:\d{2}(?::\d{2})?)\s*(WIB|WITA|WIT)?`)
-	reBNITotal    = regexp.MustCompile(`(?s)Detail pembayaran.*?Total\s+Rp\s*([\d.,]+)`)
-	reBNIType     = regexp.MustCompile(`bayar pakai QRIS|Jenis transaksi\s+QRIS`)
+	reBNITotal    = regexp.MustCompile(`(?m)\bTotal\s+Rp\s*([\d.,]+)`)
+	reBNIQRIS     = regexp.MustCompile(`bayar pakai QRIS|Jenis transaksi\s+QRIS`)
+	reBNIVA       = regexp.MustCompile(`pembayaran pakai Virtual Account`)
+	reBNITopup    = regexp.MustCompile(`(?i)top-up e-Wallet`)
+	reBNITransfer = regexp.MustCompile(`(?i)\btransfer uang\b`)
+	reBNIQuick    = regexp.MustCompile(`(?i)e-Wallet Quick Access`)
+	reBNIWallet   = regexp.MustCompile(`(?m)^[ \t]*([^\n•]{2,30}?)[ \t]*•`)
 )
 
 func (BNI) Name() string      { return "bni-wondr" }
 func (BNI) Senders() []string { return []string{bniSender} }
 
-// Parse extracts a QRIS payment. Error texts are fixed strings.
+// Parse extracts a payment. Error texts are fixed strings.
 func (BNI) Parse(in Input, loc *time.Location) (Result, error) {
 	text := in.Text
-	if !reBNIType.MatchString(text) {
-		return Result{}, errors.New("bni: unsupported transaction type (only QRIS payments are handled)")
+	var kind string
+	switch {
+	case reBNIQuick.MatchString(text) && !reBNITotal.MatchString(text):
+		return Result{}, Skip("bni: e-wallet quick access notice")
+	case reBNIQRIS.MatchString(text):
+		kind = "qris"
+	case reBNIVA.MatchString(text):
+		kind = "va"
+	case reBNITopup.MatchString(text):
+		kind = "topup"
+	case reBNITransfer.MatchString(text):
+		kind = "transfer"
+	default:
+		return Result{}, errors.New("bni: unsupported transaction type")
 	}
 	m := reBNITotal.FindStringSubmatch(text)
 	if m == nil {
@@ -45,7 +64,24 @@ func (BNI) Parse(in Input, loc *time.Location) (Result, error) {
 	if err != nil {
 		return Result{}, errors.New("bni: total amount is not a valid number")
 	}
-	merchant := bniMerchant(text)
+	var merchant string
+	switch kind {
+	case "qris":
+		merchant = bniBlock(text, "Penerima")
+	case "transfer":
+		if n := bniBlock(text, "Penerima"); n != "" {
+			merchant = "Transfer ke " + n
+		}
+	case "va":
+		if n := bniBlock(text, "Tujuan"); n != "" {
+			merchant = "VA " + n
+		}
+	case "topup":
+		merchant = "Top-up e-Wallet"
+		if w := bniWallet(text); w != "" {
+			merchant = "Top-up " + w
+		}
+	}
 	if merchant == "" {
 		return Result{}, errors.New("bni: recipient not found")
 	}
@@ -56,18 +92,34 @@ func (BNI) Parse(in Input, loc *time.Location) (Result, error) {
 	return Result{Time: when, Amount: amount, Currency: "IDR", Direction: model.Out, Merchant: merchant}, nil
 }
 
-// bniMerchant returns the recipient's name, the first line under "Penerima".
-//
-// In the HTML the recipient and the payer ("Sumber dana") sit in two table
-// columns, so after HTML-to-text conversion the payer's name is glued to
-// the end of the recipient's line. The payer's name is known from the
-// "Hai, <name>" greeting, so it is cut off the end.
-func bniMerchant(text string) string {
+// bniWallet returns the e-wallet name ("GoPay") from the line under the
+// recipient, which looks like "GoPay • 62*******0000".
+func bniWallet(text string) string {
 	i := strings.Index(text, "Penerima")
 	if i < 0 {
 		return ""
 	}
-	lines := strings.Split(text[i+len("Penerima"):], "\n")
+	if m := reBNIWallet.FindStringSubmatch(text[i:]); m != nil {
+		return strings.TrimSpace(m[1])
+	}
+	return ""
+}
+
+// bniBlock returns the name under a heading ("Penerima" or "Tujuan"): the
+// first line after it.
+//
+// In the HTML the recipient and the payer ("Sumber dana") sit in two table
+// columns, so after HTML-to-text conversion the payer's name is glued to
+// the end of the recipient's line. The payer's name is known from the
+// "Hai, <name>" greeting, so it is cut off the end. The same name can also
+// follow a dash inside a Virtual Account label ("PELNI-<payer>"), and a
+// lone trailing dash is dropped ("NAME -").
+func bniBlock(text, heading string) string {
+	i := strings.Index(text, heading)
+	if i < 0 {
+		return ""
+	}
+	lines := strings.Split(text[i+len(heading):], "\n")
 	cand := ""
 	if first := strings.TrimSpace(lines[0]); first != "" && first != "Sumber dana" {
 		cand = first
@@ -79,16 +131,25 @@ func bniMerchant(text string) string {
 			}
 		}
 	}
+	cand = strings.Join(strings.Fields(cand), " ")
 	if cand == "" || cand == "Sumber dana" || strings.HasPrefix(cand, "Tanggal") {
 		return ""
 	}
 	if g := reBNIGreeting.FindStringSubmatch(text); g != nil {
 		name := g[1]
-		if len(cand) > len(name) && strings.EqualFold(cand[len(cand)-len(name):], name) {
-			cand = strings.TrimSpace(cand[:len(cand)-len(name)])
-		}
+		cand = cutSuffixFold(cand, name)
+		cand = cutSuffixFold(cand, name) // "LABEL-<payer>" left after the glued copy
 	}
-	return cand
+	return strings.TrimSpace(strings.TrimRight(strings.TrimSpace(cand), "-"))
+}
+
+// cutSuffixFold removes name from the end of s, ignoring case, but only
+// when something is left before it.
+func cutSuffixFold(s, name string) string {
+	if len(s) > len(name) && strings.EqualFold(s[len(s)-len(name):], name) {
+		return strings.TrimRight(strings.TrimSpace(s[:len(s)-len(name)]), "- ")
+	}
+	return s
 }
 
 var idMonths = map[string]time.Month{
