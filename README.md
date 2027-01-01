@@ -148,8 +148,16 @@ If you do not want any of your data on a public URL, skip the dashboard and use 
 
 ### Header buttons
 
+Four icon buttons, each with a tooltip:
+
 - **Open sheet**: opens your spreadsheet in a new tab. The link is inside the encrypted payload.
-- **Sync now**: runs the `sync` workflow and reloads the data when it finishes (about 1-3 minutes). It appears when the site was built by GitHub Actions. The first click asks for a GitHub **fine-grained token** scoped to this repository only, with **Actions: Read and write** and nothing else (create it at `github.com/settings/personal-access-tokens/new`). The token is kept in this browser's `localStorage` and only ever sent to `api.github.com`. A rejected token is forgotten automatically. To forget it yourself, clear the site's data in your browser or revoke the token on GitHub. Without the button you can always use Actions, then Run workflow.
+- **Sync now**: runs the `sync` workflow and reloads the data when it finishes (about 1-3 minutes); the icon spins meanwhile. It appears when the site was built by GitHub Actions. The first click asks for a GitHub **fine-grained token** scoped to this repository only, with **Actions: Read and write** and nothing else (create it at `github.com/settings/personal-access-tokens/new`). The token is kept in this browser's `localStorage` and only ever sent to `api.github.com`. A rejected token is forgotten automatically. Without the button you can always use Actions, then Run workflow.
+- **Theme**: GitHub light and dark palettes; follows your system until you pick one.
+- **Lock**: forgets the passphrase and returns to the lock screen.
+
+### Transactions table
+
+Every column has its own filter: a date range, a merchant search, a category dropdown and a min/max amount. Click a column header to sort, or a category in the breakdown to filter by it. The month picker has an "All months" option to search everything. The counter shows "14 of 41" while filters are active, and the X clears them. On a phone the filters sit behind one Filters button and rows become cards.
 
 ### Payload format (`data.enc.json`)
 
@@ -215,7 +223,9 @@ Income, cash withdrawals (tarik tunai) and anything else that never reaches your
 - **amount**: a plain number (`50000`), or `1.500.000` / `Rp 50.000,50`. Always positive; the type decides the direction.
 - **type**: `in` (also income, masuk) or `out` (also expense, keluar). Blank means `out`. Anything else is an error.
 - **note**: shown as the merchant. Blank becomes "manual entry".
-- **category**: optional. Blank means `income` for money in, otherwise your rules decide from the note (`tarik tunai` is `cash`).
+- **category**: optional, a dropdown you can also type over. The list (column I of the tab) is the standard categories plus everything in your `categories` tab. Blank means `income` for money in, otherwise your rules decide from the note (`tarik tunai` is `cash`).
+
+The `manual` tab has hints that pop up when you select a cell, notes on the header cells, and a warning before you edit columns F and G. Column I is the list that feeds the category dropdown; do not type in it.
 
 Each run imports new rows into `transactions` (bank column `manual`), so the dashboard and the summary tab include them, and writes `ok` plus an id in columns F and G. A row that cannot be read gets `error: ...` in F and is retried every run, so fix it and it imports on the next sync. Once a row has an id it is never imported again, and editing it afterwards changes nothing; correct the row in `transactions` instead. Cash withdrawals count as money out under `cash`. Cash you later spend is invisible unless you log it here too, which would count it twice, so most people log only the withdrawal.
 

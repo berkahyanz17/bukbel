@@ -5,259 +5,279 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>bukbel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f81f7'/%3E%3Crect x='7' y='17' width='5' height='8' rx='1.5' fill='white'/%3E%3Crect x='13.5' y='11' width='5' height='14' rx='1.5' fill='white'/%3E%3Crect x='20' y='6' width='5' height='19' rx='1.5' fill='white'/%3E%3C/svg%3E">
 <style>
+/* GitHub light and dark palettes */
 :root {
   color-scheme: light;
-  --page: #f9f9f9;
-  --surface-1: #ffffff;
-  --text-primary: #191919;
-  --text-secondary: #666666;
-  --series-1: #257de0;
-  --grid: #e7e7e7;
-  --axis: #c2c2c2;
-  --border: rgba(11, 11, 11, 0.10);
-  --good: #006c10;
-  --bad: #dc3c3d;
-  --ghost: rgba(11, 11, 11, 0.05);
-  --focus: #257de0;
+  --page: #f6f8fa; --inset: #ffffff; --card: #ffffff; --border: #d0d7de; --mut: #eaeef2;
+  --fg: #1f2328; --fg2: #656d76; --acc: #0969da; --accbg: rgba(9, 105, 218, 0.10); --accbar: rgba(9, 105, 218, 0.35);
+  --good: #1a7f37; --bad: #cf222e; --goodbg: rgba(26, 127, 55, 0.12); --badbg: rgba(207, 34, 46, 0.10);
+  --hover: #f3f4f6; --field: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --page: #0b0b0b;
-    --surface-1: #191919;
-    --text-primary: #efefef;
-    --text-secondary: #9c9c9c;
-    --series-1: #338ced;
-    --grid: #303030;
-    --axis: #474747;
-    --border: rgba(255, 255, 255, 0.10);
-    --good: #53c556;
-    --bad: #eb6263;
-    --ghost: rgba(255, 255, 255, 0.07);
-    --focus: #338ced;
+    --page: #0d1117; --inset: #010409; --card: #161b22; --border: #30363d; --mut: #21262d;
+    --fg: #e6edf3; --fg2: #8b949e; --acc: #2f81f7; --accbg: rgba(56, 139, 253, 0.15); --accbar: rgba(56, 139, 253, 0.38);
+    --good: #3fb950; --bad: #f85149; --goodbg: rgba(63, 185, 80, 0.12); --badbg: rgba(248, 81, 73, 0.12);
+    --hover: #1c2128; --field: #0d1117;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0b0b;
-  --surface-1: #191919;
-  --text-primary: #efefef;
-  --text-secondary: #9c9c9c;
-  --series-1: #338ced;
-  --grid: #303030;
-  --axis: #474747;
-  --border: rgba(255, 255, 255, 0.10);
-  --good: #53c556;
-  --bad: #eb6263;
-  --ghost: rgba(255, 255, 255, 0.07);
-  --focus: #338ced;
+  --page: #0d1117; --inset: #010409; --card: #161b22; --border: #30363d; --mut: #21262d;
+  --fg: #e6edf3; --fg2: #8b949e; --acc: #2f81f7; --accbg: rgba(56, 139, 253, 0.15); --accbar: rgba(56, 139, 253, 0.38);
+  --good: #3fb950; --bad: #f85149; --goodbg: rgba(63, 185, 80, 0.12); --badbg: rgba(248, 81, 73, 0.12);
+  --hover: #1c2128; --field: #0d1117;
 }
 
 * { box-sizing: border-box; }
 html { background: var(--page); }
-body {
-  margin: 0;
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: var(--text-primary);
-  background: var(--page);
-}
-.wrap { max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px; }
+body { margin: 0; font: 14px/1.5 -apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; color: var(--fg); background: var(--page); }
 button, select, input { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-
-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.brand { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
-.brand small { font-weight: 400; color: var(--text-secondary); font-size: 13px; margin-left: 8px; }
-.actions { display: flex; gap: 8px; }
-.btn {
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
-  padding: 6px 12px; cursor: pointer;
-}
-.btn:hover { background: var(--ghost); }
-a.btn { text-decoration: none; color: inherit; display: inline-block; }
-.btn[aria-pressed="true"] { border-color: var(--text-primary); font-weight: 600; }
-
-.banner {
-  border: 1px solid var(--border); background: var(--surface-1); border-radius: 8px;
-  padding: 8px 12px; margin-bottom: 12px; color: var(--text-secondary);
-}
-
-.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
-.filters label { color: var(--text-secondary); margin-right: 2px; }
-.filters select {
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
-}
-.seg { display: inline-flex; gap: 4px; margin-left: 4px; }
-
-.card {
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
-}
-.card h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
-.card .sub { margin: 0 0 12px; color: var(--text-secondary); font-size: 13px; }
-
-.top { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-.card { min-width: 0; }
-.tile .label { color: var(--text-secondary); font-size: 13px; }
-.tile .value { font-size: 24px; font-weight: 600; margin-top: 4px; }
-.tile .note { color: var(--text-secondary); font-size: 12px; margin-top: 2px; min-height: 17px; }
-.hero .value { font-size: 48px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; margin-top: 6px; }
-.delta { font-weight: 600; }
-.delta.good { color: var(--good); }
-.delta.bad { color: var(--bad); }
-
-.grid2 { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
-
-/* monthly chart */
-#monthly { width: 100%; }
-#monthly svg { display: block; width: 100%; height: auto; overflow: visible; }
-svg .gridline { stroke: var(--grid); stroke-width: 1; }
-svg .baseline { stroke: var(--axis); stroke-width: 1; }
-svg .tick { fill: var(--text-secondary); font-size: 11px; }
-svg .vlabel { fill: var(--text-primary); font-size: 11px; font-weight: 600; }
-svg .ref { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
-svg .reflabel { fill: var(--text-secondary); font-size: 11px; }
-svg .bar { fill: var(--series-1); opacity: 0.45; transition: opacity .12s; }
-svg .col { cursor: pointer; outline: none; }
-svg .col:hover .bar, svg .col:focus .bar { opacity: 0.8; }
-svg .col.sel .bar { opacity: 1; }
-svg .col .hit { fill: transparent; stroke: none; }
-svg .col:focus-visible .hit { stroke: var(--focus); stroke-width: 2; }
-
-details.tv { margin-top: 12px; }
-details.tv summary { cursor: pointer; color: var(--text-secondary); }
-
-/* category rows */
-.cats { display: grid; gap: 6px; }
-.catrow {
-  display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px;
-  padding: 4px 6px; margin: 0 -6px; border-radius: 8px;
-}
-.catrow:hover, .catrow:focus { background: var(--ghost); outline: none; }
-.catrow:focus-visible { outline: 2px solid var(--focus); }
-.catname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.barwrap { display: flex; align-items: center; min-width: 0; }
-.cbar { flex: none; height: 12px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
-.cval { margin-left: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-/* tables */
-.tablewrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-th { color: var(--text-secondary); font-weight: 500; font-size: 13px; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-td.in { color: var(--good); }
-td.merchant { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
-.more { margin-top: 12px; }
-.empty { color: var(--text-secondary); padding: 16px 0; }
-
-/* tooltip */
-.tip {
-  position: fixed; z-index: 10; pointer-events: none; display: none;
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
-  padding: 8px 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, .12); min-width: 140px;
-}
-.tip .tv { font-size: 16px; font-weight: 650; }
-.tip .tl { color: var(--text-secondary); font-size: 12px; margin-top: 1px; }
-
-/* gate */
-#gate { display: grid; place-items: center; min-height: 70vh; }
-#gate form { width: min(360px, 100%); }
-#gate h1 { font-size: 20px; margin: 0 0 4px; }
-#gate p { margin: 0 0 14px; color: var(--text-secondary); }
-#gate input {
-  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--page); margin-bottom: 10px;
-}
-#gate .btn { width: 100%; padding: 10px 12px; font-weight: 600; }
-#gate .err { color: var(--bad); min-height: 20px; margin-top: 8px; font-size: 13px; }
-
-footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .hidden { display: none !important; }
-.loading #app { opacity: .6; transition: opacity .15s; }
+.num { font-variant-numeric: tabular-nums; }
+.ic { width: 16px; height: 16px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* header */
+.top { background: var(--inset); border-bottom: 1px solid var(--border); height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+body.locked .top { display: none; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; min-width: 0; }
+.mark { width: 26px; height: 26px; border-radius: 7px; background: var(--acc); display: grid; place-items: center; flex: none; }
+.brand small { font-weight: 400; color: var(--fg2); font-size: 12px; margin-left: 4px; white-space: nowrap; }
+.badge { font-size: 11px; font-weight: 500; padding: 0 7px; border: 1px solid var(--border); border-radius: 999px; color: var(--fg2); }
+.icons { display: flex; gap: 8px; }
+.ibtn { width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--fg); display: grid; place-items: center; cursor: pointer; padding: 0; text-decoration: none; }
+.ibtn:hover { background: var(--hover); }
+.ibtn:disabled { cursor: progress; }
+.ibtn.sp .ic { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* page */
+.page { padding: 20px 24px 32px; display: grid; gap: 16px; }
+.bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.sel { height: 32px; border: 1px solid var(--border); background: var(--card); border-radius: 6px; padding: 0 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+.seg { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; height: 32px; }
+.seg button { border: 0; background: var(--card); color: var(--fg2); padding: 0 12px; font-size: 13px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accbg); color: var(--fg); font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stat { padding: 16px 18px; container-type: inline-size; }
+.lab { color: var(--fg2); font-size: 12px; font-weight: 500; }
+.val { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; white-space: nowrap; min-height: 1.2em; }
+.val b { font-size: clamp(20px, 11cqi, 34px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.val i { font-style: normal; color: var(--fg2); font-size: clamp(11px, 4.5cqi, 14px); font-weight: 500; }
+.note { margin-top: 8px; font-size: 12px; color: var(--fg2); min-height: 20px; }
+.pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; font-weight: 500; }
+.pill.bad { color: var(--bad); background: var(--badbg); }
+.pill.good { color: var(--good); background: var(--goodbg); }
+
+.row2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+.ch { padding: 16px 18px 8px; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; }
+.muted { color: var(--fg2); font-weight: 400; font-size: 12px; }
+
+#monthly { padding: 0 12px 12px; }
+#monthly svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg .gridline { stroke: var(--mut); stroke-width: 1; }
+svg .baseline { stroke: var(--border); stroke-width: 1; }
+svg .tick { fill: var(--fg2); font-size: 11px; }
+svg .vlabel { fill: var(--fg); font-size: 11px; font-weight: 600; }
+svg .ref { stroke: var(--fg2); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+svg .reflabel { fill: var(--fg2); font-size: 11px; }
+svg .bar { fill: var(--accbar); transition: fill .12s; }
+svg .col { cursor: pointer; outline: none; }
+svg .col:hover .bar, svg .col:focus .bar { fill: var(--acc); opacity: .75; }
+svg .col.sel .bar { fill: var(--acc); opacity: 1; }
+svg .col .hit { fill: transparent; stroke: none; }
+svg .col:focus-visible .hit { stroke: var(--acc); stroke-width: 2; }
+
+.cats { padding: 0 18px 16px; display: grid; gap: 10px; }
+.cat { cursor: pointer; border-radius: 6px; padding: 3px 6px; margin: 0 -6px; outline: none; }
+.cat:hover, .cat:focus-visible { background: var(--hover); }
+.cat.on { background: var(--accbg); }
+.cat .t { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 5px; }
+.cat .t span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat .t span:last-child { color: var(--fg2); }
+.track { height: 8px; border-radius: 4px; background: var(--mut); }
+.fill { height: 8px; border-radius: 4px; background: var(--acc); min-width: 3px; }
+.empty { color: var(--fg2); padding: 12px 0; }
+
+/* transactions */
+.tools { display: flex; gap: 10px; align-items: center; }
+.tools .ibtn { width: 28px; height: 28px; }
+.fbtn { display: none; height: 30px; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); font-size: 13px; cursor: pointer; }
+.fbtn.act { border-color: var(--acc); background: var(--accbg); }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { font-weight: 600; color: var(--fg2); text-align: left; padding: 8px 18px; font-size: 12px; white-space: nowrap; }
+th.r, td.r { text-align: right; }
+.sortbtn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.sortbtn:hover { color: var(--fg); }
+.sortbtn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 3px; }
+.sortbtn .ic { width: 12px; height: 12px; }
+tr.fr th { padding: 0 18px 10px; border-bottom: 1px solid var(--border); font-weight: 400; }
+.fi { height: 30px; border: 1px solid var(--border); background: var(--field); border-radius: 6px; display: flex; align-items: center; gap: 6px; padding: 0 8px; color: var(--fg2); min-width: 0; }
+.fi:focus-within, .fi.act { border-color: var(--acc); box-shadow: 0 0 0 2px var(--accbg); }
+.fi input, .fi select { all: unset; flex: 1; min-width: 0; font-size: 12.5px; color: var(--fg); width: 100%; }
+.fi select { cursor: pointer; background: var(--field); }
+.fi input::placeholder { color: var(--fg2); opacity: 1; }
+.fi input[type="date"] { font-size: 12px; }
+.fi.two input { text-align: inherit; }
+.fi.rr { justify-content: flex-end; }
+.fi.rr input { text-align: right; }
+.fi .sep { color: var(--fg2); }
+td { padding: 9px 18px; border-top: 1px solid var(--mut); }
+td.d { color: var(--fg2); white-space: nowrap; }
+td.m { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+td.a { white-space: nowrap; }
+td.in { color: var(--good); }
+.tag { display: inline-block; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; color: var(--fg2); }
+.more { margin: 0 18px 16px; height: 30px; padding: 0 12px; border: 1px solid var(--border); background: var(--card); border-radius: 6px; cursor: pointer; font-size: 13px; }
+.more:hover { background: var(--hover); }
+.nores { padding: 24px 18px; color: var(--fg2); text-align: center; border-top: 1px solid var(--mut); }
+
+/* tooltip and toast */
+.tip { position: fixed; z-index: 10; pointer-events: none; display: none; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; box-shadow: 0 8px 24px rgba(1, 4, 9, .35); min-width: 140px; }
+.tip .tv { font-size: 15px; font-weight: 600; }
+.tip .tl { color: var(--fg2); font-size: 12px; margin-top: 1px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; box-shadow: 0 8px 24px rgba(1, 4, 9, .35); font-size: 13px; max-width: min(92vw, 520px); }
+.toast.err { border-color: var(--bad); }
+
+/* lock page */
+#gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.lockbox { width: min(360px, 100%); text-align: center; }
+.big { width: 52px; height: 52px; border-radius: 14px; background: var(--acc); display: grid; place-items: center; margin: 0 auto 18px; }
+.lockbox h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.lockbox .sub { color: var(--fg2); margin: 6px 0 22px; }
+.lockbox .fi { height: 40px; font-size: 14px; padding: 0 6px 0 12px; background: var(--inset); color: var(--fg); }
+.lockbox .fi input { font-size: 14px; text-align: left; }
+.eye { all: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center; color: var(--fg2); border-radius: 6px; }
+.eye:hover { color: var(--fg); background: var(--hover); }
+.eye:focus-visible { outline: 2px solid var(--acc); }
+.go { margin-top: 12px; width: 100%; height: 40px; border: 0; border-radius: 6px; background: var(--acc); color: #fff; font-weight: 600; cursor: pointer; }
+.go:disabled { opacity: .7; cursor: progress; }
+.go:hover:not(:disabled) { filter: brightness(1.08); }
+.lockbox .err { color: var(--bad); min-height: 20px; margin-top: 10px; font-size: 13px; }
+.safe { margin-top: 14px; display: flex; gap: 8px; justify-content: center; align-items: center; color: var(--fg2); font-size: 12.5px; }
+
+@media (max-width: 1000px) { .row2 { grid-template-columns: 1fr; } }
 @media (max-width: 800px) {
-  .top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero { grid-column: 1 / -1; }
-  .hero .value { font-size: 36px; }
-  .tile .value { font-size: 19px; }
-  .catrow { grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+  .top { padding: 0 14px; }
+  .top .brand small { display: none; }
+  .page { padding: 14px; gap: 12px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .fbtn { display: inline-flex; }
+  #tx thead { display: block; }
+  #tx tr.hdr { display: none; }
+  #tx tr.fr { display: none; }
+  #tx.open tr.fr { display: grid; gap: 8px; padding: 0 14px 12px; border-bottom: 1px solid var(--border); }
+  #tx tr.fr th { display: block; padding: 0; border: 0; }
+  #tx tbody { display: block; }
+  #tx tbody tr { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "m m a" "d c c"; gap: 2px 10px; padding: 10px 14px; border-top: 1px solid var(--mut); }
+  #tx td { display: block; padding: 0; border: 0; }
+  #tx td.m { grid-area: m; font-weight: 500; max-width: none; }
+  #tx td.a { grid-area: a; text-align: right; }
+  #tx td.d { grid-area: d; font-size: 12px; }
+  #tx td.c { grid-area: c; }
+  .more { margin: 12px 14px; }
+  .fi.rr { justify-content: flex-start; }
+  .fi.rr input { text-align: left; }
 }
-@media (max-width: 800px) { #tx th:nth-child(3), #tx td:nth-child(3) { display: none; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="search"]::-webkit-search-cancel-button { display: none; }
+#tx tr.nr { display: table-row; }
+#tx td.nores { padding: 24px 18px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <div class="brand">bukbel<small id="gen"></small></div>
-    <div class="actions">
-      <a class="btn hidden" id="sheet" href="#" target="_blank" rel="noopener noreferrer">Open sheet</a>
-      <button class="btn hidden" id="sync" type="button" title="Run the sync workflow now and reload the data">Sync now</button>
-      <button class="btn" id="theme" type="button" aria-label="Toggle dark mode">Theme</button>
-      <button class="btn hidden" id="lock" type="button">Lock</button>
-    </div>
-  </header>
+<body class="locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13.5A8.5 8.5 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 3.9M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 16 16"><rect x="2" y="9" width="3" height="5" rx="1" fill="#fff" stroke="none"/><rect x="6.5" y="5" width="3" height="9" rx="1" fill="#fff" stroke="none"/><rect x="11" y="2" width="3" height="12" rx="1" fill="#fff" stroke="none"/></symbol>
+</svg>
 
-  <section id="gate" class="hidden">
-    <form id="gateform" autocomplete="off">
-      <h1>Locked</h1>
-      <p>Enter the passphrase to decrypt your data in this browser. Nothing is sent anywhere.</p>
+<header class="top">
+  <div class="brand">
+    <span class="mark"><svg class="ic" viewBox="0 0 16 16"><use href="#i-bars"/></svg></span>
+    <span>bukbel</span><small id="gen"></small><span class="badge hidden" id="demo">Demo data</span>
+  </div>
+  <div class="icons">
+    <a class="ibtn hidden" id="sheet" href="#" target="_blank" rel="noopener noreferrer" title="Open sheet" aria-label="Open sheet"><svg class="ic"><use href="#i-sheet"/></svg></a>
+    <button class="ibtn hidden" id="sync" type="button" title="Sync now" aria-label="Sync now"><svg class="ic"><use href="#i-refresh"/></svg></button>
+    <button class="ibtn" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme"><svg class="ic"><use id="themeuse" href="#i-moon"/></svg></button>
+    <button class="ibtn hidden" id="lock" type="button" title="Lock" aria-label="Lock"><svg class="ic"><use href="#i-lock"/></svg></button>
+  </div>
+</header>
+
+<section id="gate" class="hidden">
+  <form class="lockbox" id="gateform" autocomplete="off">
+    <div class="big"><svg class="ic" width="28" height="28" viewBox="0 0 16 16" style="width:28px;height:28px"><use href="#i-bars"/></svg></div>
+    <h1>bukbel</h1>
+    <div class="sub">Private dashboard</div>
+    <div class="fi">
       <input id="pass" type="password" aria-label="Passphrase" placeholder="Passphrase" autocomplete="current-password" required>
-      <button class="btn" type="submit" id="unlockbtn">Unlock</button>
-      <div class="err" id="err" role="alert"></div>
-    </form>
-  </section>
+      <button class="eye" id="eye" type="button" aria-label="Show passphrase" title="Show passphrase"><svg class="ic"><use id="eyeuse" href="#i-eye"/></svg></button>
+    </div>
+    <button class="go" type="submit" id="unlockbtn">Unlock</button>
+    <div class="err" id="err" role="alert"></div>
+    <div class="safe"><svg class="ic" style="width:15px;height:15px"><use href="#i-shield"/></svg><span>Decrypted in your browser. Nothing leaves this page.</span></div>
+  </form>
+</section>
 
-  <main id="app" class="hidden">
-    <div class="banner hidden" id="demo">Demo mode: this is generated fake data, not your transactions.</div>
+<main id="app" class="page hidden">
+  <div class="bar" role="group" aria-label="Period">
+    <select class="sel" id="month" aria-label="Month"></select>
+    <div class="seg" role="group" aria-label="Chart range">
+      <button type="button" data-range="6" aria-pressed="false" aria-label="Last 6 months">6M</button>
+      <button type="button" data-range="12" aria-pressed="true" aria-label="Last 12 months">12M</button>
+    </div>
+  </div>
 
-    <div class="filters" role="group" aria-label="Filters">
-      <label for="month">Month</label>
-      <select id="month"></select>
-      <span class="seg" role="group" aria-label="Chart range">
-        <button class="btn" type="button" data-range="6" aria-pressed="false">6 months</button>
-        <button class="btn" type="button" data-range="12" aria-pressed="true">12 months</button>
+  <div class="stats">
+    <div class="card stat"><div class="lab">Spent</div><div class="val" id="heroValue"></div><div class="note" id="heroNote"></div></div>
+    <div class="card stat"><div class="lab">Money in</div><div class="val" id="tIn"></div><div class="note"></div></div>
+    <div class="card stat"><div class="lab">Transactions</div><div class="val" id="tCnt"></div><div class="note" id="tCntN"></div></div>
+    <div class="card stat"><div class="lab">Uncategorized</div><div class="val" id="tUnc"></div><div class="note" id="tUncN"></div></div>
+  </div>
+
+  <div class="row2">
+    <div class="card"><div class="ch">Monthly spending</div><div id="monthly"></div><div class="sr" id="monthlyTable"></div></div>
+    <div class="card"><div class="ch">Categories <span class="muted" id="catSub"></span></div><div class="cats" id="cats"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="ch">Transactions
+      <span class="tools">
+        <span class="muted num" id="txCount"></span>
+        <button class="fbtn" id="ftoggle" type="button" aria-expanded="false"><svg class="ic" style="width:14px;height:14px"><use href="#i-filter"/></svg><span id="ftext">Filters</span></button>
+        <button class="ibtn hidden" id="fclear" type="button" title="Clear filters" aria-label="Clear filters"><svg class="ic" style="width:14px;height:14px"><use href="#i-x"/></svg></button>
       </span>
     </div>
-
-    <div class="top">
-      <div class="card tile hero">
-        <div class="label" id="heroLabel">Spent</div>
-        <div class="value" id="heroValue">-</div>
-        <div class="note" id="heroNote"></div>
-      </div>
-      <div class="card tile"><div class="label">Money in</div><div class="value" id="tIn">-</div><div class="note" id="tInN"></div></div>
-      <div class="card tile"><div class="label">Transactions</div><div class="value" id="tCnt">-</div><div class="note" id="tCntN"></div></div>
-      <div class="card tile"><div class="label">Uncategorized</div><div class="value" id="tUnc">-</div><div class="note" id="tUncN"></div></div>
-    </div>
-
-    <div class="grid2">
-      <div class="card">
-        <h2>Monthly spending</h2>
-        <p class="sub" id="monthlySub">Click a month to select it.</p>
-        <div id="monthly"></div>
-        <details class="tv"><summary>Table view</summary><div class="tablewrap" id="monthlyTable"></div></details>
-      </div>
-
-      <div class="card">
-        <h2 id="catTitle">By category</h2>
-        <p class="sub">Share of spending in the selected month.</p>
-        <div class="cats" id="cats"></div>
-      </div>
-
-      <div class="card">
-        <h2 id="txTitle">Transactions</h2>
-        <p class="sub" id="txSub"></p>
-        <div class="tablewrap"><table id="tx"></table></div>
-        <button class="btn more hidden" id="more" type="button">Show all</button>
-      </div>
-    </div>
-    <footer id="foot"></footer>
-  </main>
-</div>
+    <div class="tablewrap"><table id="tx"></table></div>
+    <button class="more hidden" id="more" type="button">Show all</button>
+  </div>
+</main>
 <div class="tip" id="tip" role="presentation"></div>
-
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
 (() => {
@@ -277,20 +297,34 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
     return e;
   };
+  const icon = (id, size) => {
+    const s = svgEl("svg", { class: "ic" });
+    if (size) { s.style.width = size + "px"; s.style.height = size + "px"; }
+    s.append(svgEl("use", { href: "#i-" + id }));
+    return s;
+  };
   const safe = (fn) => { try { return fn(); } catch { return null; } };
 
-  const state = { data: null, months: new Map(), sel: null, range: 12, showAll: false };
+  const state = {
+    data: null, months: new Map(), all: null, sel: null, latest: null, range: 12, showAll: false,
+    f: { from: "", to: "", q: "", cat: "", min: "", max: "" },
+    sort: { k: "t", d: -1 },
+  };
 
   /* ---------- theme ---------- */
   const root = document.documentElement;
   const savedTheme = safe(() => localStorage.getItem("bukbel-theme"));
   if (savedTheme === "light" || savedTheme === "dark") root.setAttribute("data-theme", savedTheme);
+  const isDark = () => root.getAttribute("data-theme") === "dark" ||
+    (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+  // the icon shows what a click switches to
+  const themeIcon = () => $("#themeuse").setAttribute("href", isDark() ? "#i-sun" : "#i-moon");
+  themeIcon();
   $("#theme").addEventListener("click", () => {
-    const isDark = root.getAttribute("data-theme") === "dark" ||
-      (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
-    const next = isDark ? "light" : "dark";
+    const next = isDark() ? "light" : "dark";
     root.setAttribute("data-theme", next);
     safe(() => localStorage.setItem("bukbel-theme", next));
+    themeIcon();
   });
 
   /* ---------- formatting ---------- */
@@ -298,35 +332,56 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
   const money = (v) => new Intl.NumberFormat(undefined, {
     style: "currency", currency: cur, minimumFractionDigits: digits, maximumFractionDigits: digits,
   }).format(v / scale);
+  const numFmt = (v) => new Intl.NumberFormat("en", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v / scale);
   const compact = (v) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(v / scale);
-  const fullNum = (v) => new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(v / scale);
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const monthLabel = (k) => MON[+k.slice(5, 7) - 1] + " " + k.slice(0, 4);
+  const monthLabel = (k) => k === "all" ? "All months" : MON[+k.slice(5, 7) - 1] + " " + k.slice(0, 4);
   const monthShort = (k) => MON[+k.slice(5, 7) - 1];
   const shiftMonth = (k, d) => {
     const n = +k.slice(0, 4) * 12 + (+k.slice(5, 7) - 1) + d;
     return String(Math.floor(n / 12)).padStart(4, "0") + "-" + String((n % 12) + 1).padStart(2, "0");
   };
 
-  /* ---------- tooltip ---------- */
+  /* ---------- tooltip and toast ---------- */
   const tip = $("#tip");
   function showTip(x, y, value, label) {
     tip.replaceChildren(el("div", { class: "tv", text: value }), el("div", { class: "tl", text: label }));
     tip.style.display = "block";
     const r = tip.getBoundingClientRect();
-    const nx = Math.min(Math.max(8, x + 14), innerWidth - r.width - 8);
-    const ny = Math.min(Math.max(8, y - r.height - 10), innerHeight - r.height - 8);
-    tip.style.left = nx + "px";
-    tip.style.top = ny + "px";
+    tip.style.left = Math.min(Math.max(8, x + 14), innerWidth - r.width - 8) + "px";
+    tip.style.top = Math.min(Math.max(8, y - r.height - 10), innerHeight - r.height - 8) + "px";
   }
   const hideTip = () => { tip.style.display = "none"; };
   const showTipAt = (node, value, label) => {
     const b = node.getBoundingClientRect();
     showTip(b.left + b.width / 2, b.top + 8, value, label);
   };
+  let toastTimer = 0;
+  function toast(text, isErr, ms) {
+    const t = $("#toast");
+    clearTimeout(toastTimer);
+    t.textContent = text;
+    t.classList.toggle("err", !!isErr);
+    t.classList.remove("hidden");
+    if (ms) toastTimer = setTimeout(() => t.classList.add("hidden"), ms);
+  }
+  const untoast = () => { clearTimeout(toastTimer); $("#toast").classList.add("hidden"); };
 
   /* ---------- data ---------- */
   let repo = "";
+  const bucket = (key) => ({ key, spent: 0, income: 0, count: 0, uncat: 0, cats: new Map(), tx: [] });
+  function addTo(b, x) {
+    b.tx.push(x);
+    if (x.d === "out") {
+      b.spent += x.a; b.count++;
+      if (x.c === "uncategorized") b.uncat++;
+      const c = b.cats.get(x.c) || { sum: 0, n: 0 };
+      c.sum += x.a; c.n++;
+      b.cats.set(x.c, c);
+    } else {
+      b.income += x.a;
+    }
+  }
   function ingest(data) {
     cur = data.currency || "IDR";
     scale = data.scale || 1;
@@ -341,26 +396,20 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     }
     repo = typeof data.repo === "string" && /^[\w-][\w.-]*\/(?!\.{1,2}$)[\w.-]+$/.test(data.repo) ? data.repo : "";
     state.months = new Map();
+    state.all = bucket("all");
     for (const x of data.tx) {
       const k = x.t.slice(0, 7);
       let b = state.months.get(k);
-      if (!b) { b = { key: k, spent: 0, income: 0, count: 0, uncat: 0, cats: new Map(), tx: [] }; state.months.set(k, b); }
-      b.tx.push(x);
-      if (x.d === "out") {
-        b.spent += x.a; b.count++;
-        if (x.c === "uncategorized") b.uncat++;
-        const c = b.cats.get(x.c) || { sum: 0, n: 0 };
-        c.sum += x.a; c.n++;
-        b.cats.set(x.c, c);
-      } else {
-        b.income += x.a;
-      }
+      if (!b) { b = bucket(k); state.months.set(k, b); }
+      addTo(b, x);
+      addTo(state.all, x);
     }
     const keys = [...state.months.keys()].sort();
     state.latest = keys[keys.length - 1] || null;
-    state.sel = state.latest;
+    // keep the chosen month across a refresh when it still exists
+    if (!(state.sel === "all" || state.months.has(state.sel))) state.sel = state.latest;
   }
-  const monthData = (k) => state.months.get(k) || { key: k, spent: 0, income: 0, count: 0, uncat: 0, cats: new Map(), tx: [] };
+  const monthData = (k) => k === "all" ? state.all : (state.months.get(k) || bucket(k));
   const viewKeys = () => {
     const out = [];
     for (let i = state.range - 1; i >= 0; i--) out.push(shiftMonth(state.latest, -i));
@@ -368,27 +417,27 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
   };
 
   /* ---------- render: tiles ---------- */
+  function setNum(sel, v) {
+    $(sel).replaceChildren(el("i", { text: cur }), el("b", { class: "num", text: numFmt(v) }));
+  }
   function renderTiles() {
     const m = monthData(state.sel);
-    const prev = monthData(shiftMonth(state.sel, -1));
-    $("#heroLabel").textContent = "Spent in " + monthLabel(state.sel);
-    $("#heroValue").textContent = money(m.spent);
+    setNum("#heroValue", m.spent);
+    setNum("#tIn", m.income);
     const note = $("#heroNote");
     note.replaceChildren();
-    if (prev.spent > 0) {
-      const pct = ((m.spent - prev.spent) / prev.spent) * 100;
-      const up = pct > 0;
-      const d = el("span", { class: "delta " + (up ? "bad" : "good"), text: (up ? "▲ " : "▼ ") + Math.abs(pct).toFixed(0) + "%" });
-      note.append(d, document.createTextNode(" vs " + monthShort(prev.key)));
-    } else {
-      note.textContent = "No earlier month to compare";
+    if (state.sel !== "all") {
+      const prev = monthData(shiftMonth(state.sel, -1));
+      if (prev.spent > 0) {
+        const pct = ((m.spent - prev.spent) / prev.spent) * 100;
+        const up = pct > 0;
+        note.append(el("span", { class: "pill " + (up ? "bad" : "good"), text: (up ? "▲ " : "▼ ") + Math.abs(pct).toFixed(0) + "% vs " + monthShort(prev.key) }));
+      }
     }
-    $("#tIn").textContent = money(m.income);
-    $("#tInN").textContent = "Incoming transfers";
-    $("#tCnt").textContent = String(m.count);
-    $("#tCntN").textContent = m.count ? "Avg " + money(m.spent / m.count) : "";
-    $("#tUnc").textContent = String(m.uncat);
-    $("#tUncN").textContent = m.uncat ? "Add rules in the categories tab" : "All categorized";
+    $("#tCnt").replaceChildren(el("b", { class: "num", text: String(m.count) }));
+    $("#tCntN").textContent = m.count ? "avg " + cur + " " + numFmt(m.spent / m.count) : "";
+    $("#tUnc").replaceChildren(el("b", { class: "num", text: String(m.uncat) }));
+    $("#tUncN").textContent = m.uncat ? "add rules in the categories tab" : "";
   }
 
   /* ---------- render: monthly chart ---------- */
@@ -405,13 +454,14 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     host.replaceChildren();
     const keys = viewKeys();
     const list = keys.map(monthData);
-    const W = Math.max(300, host.clientWidth), H = 250;
-    const mg = { l: 46, r: 78, t: 18, b: 28 };
+    const W = Math.max(300, host.clientWidth - 24), H = innerWidth > 1000 ? 340 : 250;
+    const narrow = W < 500;
+    const mg = { l: 46, r: narrow ? 12 : 78, t: 18, b: 28 };
     const iw = W - mg.l - mg.r, ih = H - mg.t - mg.b;
     const { step, max } = niceScale(Math.max(...list.map((x) => x.spent), 1));
     const y = (v) => mg.t + ih - (v / max) * ih;
 
-    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Monthly spending, last " + state.range + " months. See the table view for values." });
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Monthly spending for the last " + state.range + " months. Values are listed in the hidden table below." });
 
     for (let v = 0; v <= max + 1e-9; v += step) {
       const yy = y(v);
@@ -423,7 +473,7 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     svg.append(svgEl("line", { class: "baseline", x1: mg.l, x2: mg.l + iw, y1: y(0), y2: y(0) }));
 
     const slot = iw / list.length;
-    const bw = Math.min(24, slot * 0.6);
+    const bw = Math.min(28, slot * 0.6);
     list.forEach((m, i) => {
       const x = mg.l + i * slot + (slot - bw) / 2;
       const h = (m.spent / max) * ih;
@@ -448,27 +498,27 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
         t.textContent = monthShort(m.key) + (m.key.endsWith("-01") || i === 0 ? " '" + m.key.slice(2, 4) : "");
         svg.append(t);
       }
-      const show = () => showTipAt(g, money(m.spent), monthLabel(m.key) + " · " + m.count + " transactions");
-      g.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, money(m.spent), monthLabel(m.key) + " · " + m.count + " transactions"));
+      const label = monthLabel(m.key) + " · " + m.count + " transactions";
+      g.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, money(m.spent), label));
       g.addEventListener("pointerleave", hideTip);
-      g.addEventListener("focus", show);
+      g.addEventListener("focus", () => showTipAt(g, money(m.spent), label));
       g.addEventListener("blur", hideTip);
       g.addEventListener("click", () => select(m.key));
       g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(m.key); } });
       svg.append(g);
     });
 
-    // average reference line: over the bars, labelled with name and number
     const nz = list.filter((x) => x.spent > 0);
     if (nz.length > 1) {
       const avg = nz.reduce((s, x) => s + x.spent, 0) / nz.length;
       svg.append(svgEl("line", { class: "ref", x1: mg.l, x2: mg.l + iw, y1: y(avg), y2: y(avg) }));
-      const t = svgEl("text", { class: "reflabel", x: mg.l + iw + 8, y: y(avg) + 4 });
+      const t = narrow
+        ? svgEl("text", { class: "reflabel", x: mg.l + iw, y: y(avg) - 5, "text-anchor": "end" })
+        : svgEl("text", { class: "reflabel", x: mg.l + iw + 8, y: y(avg) + 4 });
       t.textContent = "Avg " + compact(avg);
       svg.append(t);
     }
 
-    // value label on the selected month only
     const si = keys.indexOf(state.sel);
     if (si >= 0 && list[si].spent > 0) {
       const t = svgEl("text", { class: "vlabel", x: mg.l + si * slot + slot / 2, y: y(list[si].spent) - 6, "text-anchor": "middle" });
@@ -477,16 +527,14 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     }
     host.append(svg);
 
-    // table view
+    // values for screen readers
     const tbl = el("table");
     tbl.append(el("thead", {}, el("tr", {},
-      el("th", { text: "Month" }), el("th", { class: "num", text: "Spent" }),
-      el("th", { class: "num", text: "Money in" }), el("th", { class: "num", text: "Transactions" }))));
+      el("th", { text: "Month" }), el("th", { text: "Spent" }), el("th", { text: "Money in" }), el("th", { text: "Transactions" }))));
     const tb = el("tbody");
     for (const m of list.slice().reverse()) {
-      tb.append(el("tr", {},
-        el("td", { text: monthLabel(m.key) }), el("td", { class: "num", text: money(m.spent) }),
-        el("td", { class: "num", text: money(m.income) }), el("td", { class: "num", text: String(m.count) })));
+      tb.append(el("tr", {}, el("td", { text: monthLabel(m.key) }), el("td", { text: money(m.spent) }),
+        el("td", { text: money(m.income) }), el("td", { text: String(m.count) })));
     }
     tbl.append(tb);
     $("#monthlyTable").replaceChildren(tbl);
@@ -495,72 +543,183 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
   /* ---------- render: categories ---------- */
   function drawCats() {
     const m = monthData(state.sel);
-    $("#catTitle").textContent = "By category · " + monthLabel(state.sel);
+    $("#catSub").textContent = monthLabel(state.sel);
     const host = $("#cats");
     host.replaceChildren();
     let rows = [...m.cats.entries()].map(([name, v]) => ({ name, sum: v.sum, n: v.n })).sort((a, b) => b.sum - a.sum);
-    if (!rows.length) { host.append(el("div", { class: "empty", text: "No spending in this month." })); return; }
+    if (!rows.length) { host.append(el("div", { class: "empty", text: "No spending yet." })); return; }
     if (rows.length > 8) {
       const rest = rows.slice(7);
       rows = rows.slice(0, 7);
-      rows.push({ name: "Other", sum: rest.reduce((s, r) => s + r.sum, 0), n: rest.reduce((s, r) => s + r.n, 0) });
+      rows.push({ name: "Other", sum: rest.reduce((s, r) => s + r.sum, 0), n: rest.reduce((s, r) => s + r.n, 0), other: true });
     }
     const top = rows[0].sum;
     for (const r of rows) {
       const share = ((r.sum / m.spent) * 100).toFixed(0) + "%";
-      const row = el("div", { class: "catrow", tabindex: "0", "aria-label": r.name + ": " + money(r.sum) + ", " + share + ", " + r.n + " transactions" });
-      row.append(el("div", { class: "catname", text: r.name }));
-      const bar = el("div", { class: "cbar" });
-      bar.style.width = `calc((100% - 124px) * ${(r.sum / top).toFixed(4)})`;
-      const wrap = el("div", { class: "barwrap" }, bar, el("span", { class: "cval", text: money(r.sum) }));
-      row.append(wrap);
+      const fill = el("div", { class: "fill" });
+      fill.style.width = (r.sum / top * 100).toFixed(1) + "%";
+      const row = el("div", {
+        class: "cat" + (state.f.cat === r.name ? " on" : ""), tabindex: "0", role: "button",
+        "aria-label": r.name + ": " + money(r.sum) + ", " + share + ", " + r.n + " transactions. Press to filter the table.",
+      }, el("div", { class: "t" }, el("span", { text: r.name }), el("span", { class: "num", text: numFmt(r.sum) })), el("div", { class: "track" }, fill));
       const label = share + " of spending · " + r.n + " transactions";
-      const show = () => showTipAt(bar, money(r.sum), r.name + " · " + label);
       row.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, money(r.sum), r.name + " · " + label));
       row.addEventListener("pointerleave", hideTip);
-      row.addEventListener("focus", show);
+      row.addEventListener("focus", () => showTipAt(fill, money(r.sum), r.name + " · " + label));
       row.addEventListener("blur", hideTip);
+      if (!r.other) {
+        const pick = () => { state.f.cat = state.f.cat === r.name ? "" : r.name; state.showAll = false; syncFilterInputs(); drawCats(); drawTxBody(); };
+        row.addEventListener("click", pick);
+        row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      }
       host.append(row);
     }
   }
 
-  /* ---------- render: transactions ---------- */
-  function drawTx() {
-    const m = monthData(state.sel);
-    $("#txTitle").textContent = "Transactions · " + monthLabel(state.sel);
-    $("#txSub").textContent = m.count + " spending and " + (m.tx.length - m.count) + " incoming, newest first.";
-    const sorted = m.tx.slice().sort((a, b) => (a.t < b.t ? 1 : -1));
-    const LIMIT = 25;
-    const shown = state.showAll ? sorted : sorted.slice(0, LIMIT);
+  /* ---------- transactions: filters, sorting, table ---------- */
+  const F = {}; // filter inputs by key, set by buildTxHead
+  const COLS = [
+    { k: "t", label: "Date", w: "27%" },
+    { k: "m", label: "Merchant" },
+    { k: "c", label: "Category", w: "18%" },
+    { k: "a", label: "Amount", w: "22%", r: true },
+  ];
+
+  function buildTxHead() {
     const tbl = $("#tx");
-    tbl.replaceChildren();
-    if (!sorted.length) { tbl.append(el("caption", { class: "empty", text: "Nothing here." })); $("#more").classList.add("hidden"); return; }
-    tbl.append(el("thead", {}, el("tr", {},
-      el("th", { text: "Date" }), el("th", { text: "Merchant" }), el("th", { text: "Category" }), el("th", { class: "num", text: "Amount" }))));
-    const tb = el("tbody");
+    const hdr = el("tr", { class: "hdr" });
+    for (const c of COLS) {
+      const b = el("button", { class: "sortbtn", type: "button", "data-k": c.k, "aria-label": "Sort by " + c.label.toLowerCase() }, el("span", { text: c.label }));
+      b.append(icon("sort"));
+      b.addEventListener("click", () => {
+        state.sort = state.sort.k === c.k ? { k: c.k, d: -state.sort.d } : { k: c.k, d: c.k === "t" || c.k === "a" ? -1 : 1 };
+        drawTxBody();
+      });
+      const th = el("th", { class: c.r ? "r" : "" }, b);
+      if (c.w) th.style.width = c.w;
+      hdr.append(th);
+    }
+    const input = (key, attrs) => {
+      const i = el("input", attrs);
+      i.addEventListener("input", () => { state.f[key] = i.value; state.showAll = false; drawCats(); drawTxBody(); });
+      F[key] = i;
+      return i;
+    };
+    const sep = () => el("span", { class: "sep", text: "–" });
+    const fr = el("tr", { class: "fr" });
+    fr.append(
+      el("th", {}, el("div", { class: "fi two" },
+        input("from", { type: "date", "aria-label": "From date" }), sep(), input("to", { type: "date", "aria-label": "To date" }))),
+      el("th", {}, el("div", { class: "fi" }, icon("search", 14), input("q", { type: "search", placeholder: "Search merchant", "aria-label": "Search merchant", autocomplete: "off" }))),
+      el("th", {}, (() => {
+        const s = el("select", { "aria-label": "Category" });
+        s.addEventListener("change", () => { state.f.cat = s.value; state.showAll = false; drawCats(); drawTxBody(); });
+        F.cat = s;
+        return el("div", { class: "fi" }, s);
+      })()),
+      el("th", {}, el("div", { class: "fi two rr" },
+        input("min", { type: "number", min: "0", step: "any", inputmode: "decimal", placeholder: "Min", "aria-label": "Minimum amount" }), sep(),
+        input("max", { type: "number", min: "0", step: "any", inputmode: "decimal", placeholder: "Max", "aria-label": "Maximum amount" }))),
+    );
+    tbl.append(el("thead", {}, hdr, fr), el("tbody"));
+  }
+
+  const activeFilters = () => {
+    const f = state.f;
+    return (f.from || f.to ? 1 : 0) + (f.q.trim() ? 1 : 0) + (f.cat ? 1 : 0) + (f.min !== "" || f.max !== "" ? 1 : 0);
+  };
+  function syncFilterInputs() {
+    for (const k of ["from", "to", "q", "min", "max"]) if (F[k] && F[k].value !== state.f[k]) F[k].value = state.f[k];
+    if (F.cat) F.cat.value = state.f.cat;
+    F.cat.parentElement.classList.toggle("act", !!state.f.cat);
+  }
+  function clearFilters() {
+    state.f = { from: "", to: "", q: "", cat: "", min: "", max: "" };
+    state.showAll = false;
+    syncFilterInputs();
+    drawCats();
+    drawTxBody();
+  }
+
+  const catOf = (x) => x.d === "out" ? x.c : "income";
+  function filterTx(list) {
+    const f = state.f, q = f.q.trim().toLowerCase();
+    const min = f.min === "" ? null : +f.min, max = f.max === "" ? null : +f.max;
+    return list.filter((x) => {
+      const day = x.t.slice(0, 10);
+      if (f.from && day < f.from) return false;
+      if (f.to && day > f.to) return false;
+      if (q && !(x.m || "").toLowerCase().includes(q)) return false;
+      if (f.cat && catOf(x) !== f.cat) return false;
+      const amt = x.a / scale;
+      if (min !== null && amt < min) return false;
+      if (max !== null && amt > max) return false;
+      return true;
+    });
+  }
+  function sortTx(list) {
+    const { k, d } = state.sort;
+    const key = { t: (x) => x.t, m: (x) => (x.m || "").toLowerCase(), c: (x) => catOf(x), a: (x) => x.a }[k];
+    return list.slice().sort((a, b) => {
+      const A = key(a), B = key(b);
+      const r = A < B ? -1 : A > B ? 1 : 0;
+      return (r || (a.t < b.t ? 1 : -1)) * d;
+    });
+  }
+
+  function updateCatOptions() {
+    const names = new Set();
+    for (const x of monthData(state.sel).tx) names.add(catOf(x));
+    const sorted = [...names].sort();
+    if (state.f.cat && !names.has(state.f.cat)) state.f.cat = "";
+    F.cat.replaceChildren(el("option", { value: "", text: "All categories" }), ...sorted.map((n) => el("option", { value: n, text: n })));
+    F.cat.value = state.f.cat;
+  }
+
+  const LIMIT = 25;
+  function drawTx() { updateCatOptions(); syncFilterInputs(); drawTxBody(); }
+  function drawTxBody() {
+    const scope = monthData(state.sel).tx;
+    const list = sortTx(filterTx(scope));
+    const n = activeFilters();
+    $("#txCount").textContent = n ? list.length + " of " + scope.length : scope.length + " transactions";
+    $("#fclear").classList.toggle("hidden", !n);
+    $("#ftext").textContent = n ? "Filters · " + n : "Filters";
+    $("#ftoggle").classList.toggle("act", n > 0);
+    F.cat.parentElement.classList.toggle("act", !!state.f.cat);
+    for (const b of document.querySelectorAll("#tx .sortbtn")) {
+      const on = b.dataset.k === state.sort.k;
+      b.querySelector("use").setAttribute("href", "#i-" + (on ? (state.sort.d < 0 ? "down" : "up") : "sort"));
+      b.closest("th").setAttribute("aria-sort", on ? (state.sort.d < 0 ? "descending" : "ascending") : "none");
+    }
+    const shown = state.showAll ? list : list.slice(0, LIMIT);
+    const tb = $("#tx tbody");
+    tb.replaceChildren();
+    if (!list.length) {
+      const td = el("td", { class: "nores", colspan: "4", text: scope.length ? "No transactions match these filters." : "Nothing here yet." });
+      tb.append(el("tr", { class: "nr" }, td));
+    }
     for (const x of shown) {
       const isIn = x.d !== "out";
-      const date = x.t.slice(8, 10) + " " + MON[+x.t.slice(5, 7) - 1] + " " + x.t.slice(11, 16);
+      const date = x.t.slice(8, 10) + " " + MON[+x.t.slice(5, 7) - 1] + ", " + x.t.slice(11, 16);
       tb.append(el("tr", {},
-        el("td", { text: date }),
-        el("td", { class: "merchant", text: x.m || "-" }),
-        el("td", { text: isIn ? "income" : x.c }),
-        el("td", { class: "num" + (isIn ? " in" : ""), text: (isIn ? "+" : "") + money(x.a) })));
+        el("td", { class: "d num", text: date }),
+        el("td", { class: "m", text: x.m || "-", title: x.m || "" }),
+        el("td", { class: "c" }, el("span", { class: "tag", text: catOf(x) })),
+        el("td", { class: "a r num" + (isIn ? " in" : ""), text: (isIn ? "+" : "-") + numFmt(x.a) })));
     }
-    tbl.append(tb);
     const more = $("#more");
-    if (sorted.length > LIMIT) {
+    if (list.length > LIMIT) {
       more.classList.remove("hidden");
-      more.textContent = state.showAll ? "Show fewer" : "Show all " + sorted.length;
+      more.textContent = state.showAll ? "Show fewer" : "Show all " + list.length;
     } else more.classList.add("hidden");
   }
 
   /* ---------- controls ---------- */
   function fillMonthSelect() {
     const sel = $("#month");
-    sel.replaceChildren();
-    const keys = [...state.months.keys()].sort().reverse();
-    for (const k of keys) sel.append(el("option", { value: k, text: monthLabel(k) }));
+    sel.replaceChildren(el("option", { value: "all", text: "All months" }));
+    for (const k of [...state.months.keys()].sort().reverse()) sel.append(el("option", { value: k, text: monthLabel(k) }));
     sel.value = state.sel;
   }
   function select(k) {
@@ -584,19 +743,37 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
       renderAll();
     });
   }
-  $("#more").addEventListener("click", () => { state.showAll = !state.showAll; drawTx(); });
-  new ResizeObserver(() => { if (state.data) drawMonthly(); }).observe($("#monthly"));
+  $("#more").addEventListener("click", () => { state.showAll = !state.showAll; drawTxBody(); });
+  $("#fclear").addEventListener("click", clearFilters);
+  $("#ftoggle").addEventListener("click", () => {
+    const open = $("#tx").classList.toggle("open");
+    $("#ftoggle").setAttribute("aria-expanded", String(open));
+  });
+  buildTxHead();
+  new ResizeObserver(() => { if (state.data && !$("#app").classList.contains("hidden")) drawMonthly(); }).observe($("#monthly"));
+
+  function genText(g) {
+    if (!g) return "";
+    const day = g.slice(0, 10), t = g.slice(11, 16);
+    const d = new Date();
+    const today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    return "Updated " + (day === today ? "" : +day.slice(8, 10) + " " + MON[+day.slice(5, 7) - 1] + " ") + t;
+  }
 
   function show(data, demo) {
     ingest(data);
-    if (!state.latest) { $("#gate").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#heroValue").textContent = "No data yet"; return; }
+    document.body.classList.remove("locked");
     $("#gate").classList.add("hidden");
     $("#app").classList.remove("hidden");
     $("#lock").classList.toggle("hidden", demo);
     $("#sync").classList.toggle("hidden", demo || !repo);
     $("#demo").classList.toggle("hidden", !demo);
-    $("#gen").textContent = data.generated ? "updated " + data.generated.slice(0, 16).replace("T", " ") : "";
-    $("#foot").textContent = data.tx.length + " transactions · amounts in " + cur;
+    $("#gen").textContent = genText(data.generated);
+    if (!state.latest) {
+      $("#heroValue").replaceChildren(el("b", { text: "No data yet" }));
+      return;
+    }
+    if (!state.sel) state.sel = state.latest;
     fillMonthSelect();
     renderAll();
   }
@@ -615,6 +792,14 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
+  $("#eye").addEventListener("click", () => {
+    const p = $("#pass"), showing = p.type === "text";
+    p.type = showing ? "password" : "text";
+    $("#eyeuse").setAttribute("href", showing ? "#i-eye" : "#i-eyeoff");
+    $("#eye").setAttribute("aria-label", showing ? "Show passphrase" : "Hide passphrase");
+    $("#eye").title = showing ? "Show passphrase" : "Hide passphrase";
+    p.focus();
+  });
   $("#gateform").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = $("#unlockbtn"), err = $("#err");
@@ -638,7 +823,6 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     location.reload();
   });
 
-
   /* ---------- sync now ---------- */
   // Starts the "sync" workflow through the GitHub API with a fine-grained token
   // (Actions: read and write, this repository only) that the user pastes once.
@@ -646,10 +830,17 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
   const TOKEN_KEY = "bukbel-gh-token";
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const gh = (path, token, init) => fetch("https://api.github.com/repos/" + repo + path, {
+    cache: "no-store", // GitHub lets browsers cache run lists for a minute
     ...init,
     headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", Authorization: "Bearer " + token, ...(init && init.headers) },
   });
-  function syncLabel(text) { $("#sync").textContent = text; }
+  // progress goes to a toast; the icon spins while the text ends with "…"
+  function syncLabel(text) {
+    const busy = /…$/.test(text);
+    $("#sync").classList.toggle("sp", busy);
+    if (text === "Sync now") return;
+    toast(text, false, busy ? 0 : 3000);
+  }
 
   async function runSync() {
     const btn = $("#sync");
@@ -664,7 +855,18 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     btn.disabled = true;
     try {
       syncLabel("Starting…");
-      const t0 = Date.now() - 15000; // allow for clock skew
+      // Remember which runs exist now, so the new one is found by its id and
+      // not by comparing clocks (yours and GitHub's can differ).
+      const listRuns = async () => {
+        const q = await gh("/actions/workflows/sync.yml/runs?per_page=20", token);
+        if (q.status === 401 || q.status === 403) {
+          safe(() => localStorage.removeItem(TOKEN_KEY));
+          throw new Error("Token cannot read workflow runs (needs Actions: Read and write). Click again to paste a new one.");
+        }
+        if (!q.ok) return null;
+        return (await q.json()).workflow_runs || [];
+      };
+      const before = new Set(((await listRuns()) || []).map((x) => x.id));
       const r = await gh("/actions/workflows/sync.yml/dispatches", token, { method: "POST", body: JSON.stringify({ ref: "main" }) });
       if (r.status === 401 || r.status === 403 || r.status === 404) {
         safe(() => localStorage.removeItem(TOKEN_KEY));
@@ -673,31 +875,28 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
       if (r.status !== 204) throw new Error("GitHub answered " + r.status);
 
       syncLabel("Syncing…");
-      let done = false;
-      for (let i = 0; i < 60 && !done; i++) { // up to ~6 minutes
-        await sleep(6000);
-        const q = await gh("/actions/workflows/sync.yml/runs?event=workflow_dispatch&per_page=5", token);
-        if (!q.ok) continue;
-        const runs = (await q.json()).workflow_runs || [];
-        const run = runs.find((x) => Date.parse(x.created_at) >= t0);
+      let done = false, runId = 0;
+      for (let i = 0; i < 72 && !done; i++) { // up to ~6 minutes
+        await sleep(5000);
+        const runs = await listRuns();
+        if (!runs) continue;
+        const run = runId ? runs.find((x) => x.id === runId) : runs.find((x) => !before.has(x.id) && x.event === "workflow_dispatch");
         if (!run) continue;
+        runId = run.id;
         if (run.status === "completed") {
           if (run.conclusion !== "success") throw new Error("Workflow " + run.conclusion + ". Check the Actions tab.");
           done = true;
         }
       }
-      if (!done) throw new Error("Still running. Reload in a minute.");
+      if (!done) throw new Error(runId ? "Still running after 6 minutes. Reload later." : "Could not find the workflow run. Check the Actions tab.");
 
       syncLabel("Loading…");
       const pass = safe(() => sessionStorage.getItem("bukbel-pass"));
       if (!pass) { location.reload(); return; }
       show(await decrypt(pass), false);
       syncLabel("Synced");
-      await sleep(2500);
     } catch (ex) {
-      syncLabel("Sync failed");
-      btn.title = ex && ex.message ? ex.message : "Sync failed";
-      alert(btn.title);
+      toast(ex && ex.message ? ex.message : "Sync failed", true, 8000);
     } finally {
       btn.disabled = false;
       syncLabel("Sync now");
@@ -744,6 +943,7 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     if (saved) {
       try { show(await decrypt(saved), false); return; } catch { /* fall through to gate */ }
     }
+    document.body.classList.add("locked");
     $("#gate").classList.remove("hidden");
     $("#pass").focus();
   })();
