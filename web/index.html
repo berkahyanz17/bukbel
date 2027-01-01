@@ -75,6 +75,7 @@ header { display: flex; align-items: center; justify-content: space-between; mar
   padding: 6px 12px; cursor: pointer;
 }
 .btn:hover { background: var(--ghost); }
+a.btn { text-decoration: none; color: inherit; display: inline-block; }
 .btn[aria-pressed="true"] { border-color: var(--text-primary); font-weight: 600; }
 
 .banner {
@@ -191,6 +192,7 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
   <header>
     <div class="brand">bukbel<small id="gen"></small></div>
     <div class="actions">
+      <a class="btn hidden" id="sheet" href="#" target="_blank" rel="noopener noreferrer">Open sheet</a>
       <button class="btn" id="theme" type="button" aria-label="Toggle dark mode">Theme</button>
       <button class="btn hidden" id="lock" type="button">Lock</button>
     </div>
@@ -328,6 +330,13 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     scale = data.scale || 1;
     digits = data.digits || 0;
     state.data = data;
+    const sheetBtn = $("#sheet");
+    if (typeof data.sheet_url === "string" && data.sheet_url.startsWith("https://docs.google.com/spreadsheets/d/")) {
+      sheetBtn.href = data.sheet_url;
+      sheetBtn.classList.remove("hidden");
+    } else {
+      sheetBtn.classList.add("hidden");
+    }
     state.months = new Map();
     for (const x of data.tx) {
       const k = x.t.slice(0, 7);

@@ -154,7 +154,7 @@ func runSite(ctx context.Context, cfg config.Config, args []string, log *slog.Lo
 	doer := httpx.Default()
 	sa.Doer = doer
 	rd := &sheets.Client{Doer: doer, Tokens: sa, SheetID: cfg.SheetID}
-	st, err := site.Build(ctx, rd, *out, cfg.SitePassphrase, time.Now().In(cfg.Location), web.IndexHTML)
+	st, err := site.Build(ctx, rd, *out, cfg.SitePassphrase, time.Now().In(cfg.Location), web.IndexHTML, site.WithSheetURL(cfg.SheetID))
 	if err != nil {
 		return err
 	}

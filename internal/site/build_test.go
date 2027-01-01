@@ -83,7 +83,7 @@ func TestBuildWritesOnlyCiphertext(t *testing.T) {
 	}}
 	index := []byte("<html>page</html>")
 	const pw = "correct horse battery staple"
-	st, err := Build(context.Background(), rd, dir, pw, now, index)
+	st, err := Build(context.Background(), rd, dir, pw, now, index, WithSheetURL("SHEET_ID_123"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestBuildWritesOnlyCiphertext(t *testing.T) {
 	entries, _ := os.ReadDir(dir)
 	for _, e := range entries {
 		b, _ := os.ReadFile(filepath.Join(dir, e.Name()))
-		for _, leak := range []string{"SecretMerchantName", "2500000", "transport", "2026-12-20"} {
+		for _, leak := range []string{"SecretMerchantName", "2500000", "transport", "2026-12-20", "SHEET_ID_123"} {
 			if strings.Contains(string(b), leak) {
 				t.Errorf("%s leaks %q", e.Name(), leak)
 			}
@@ -118,7 +118,7 @@ func TestBuildWritesOnlyCiphertext(t *testing.T) {
 		t.Fatal(err)
 	}
 	var p Payload
-	if err := json.Unmarshal(plain, &p); err != nil || len(p.Tx) != 1 || p.Tx[0].M != "SecretMerchantName" {
+	if err := json.Unmarshal(plain, &p); err != nil || len(p.Tx) != 1 || p.Tx[0].M != "SecretMerchantName" || p.SheetURL != "https://docs.google.com/spreadsheets/d/SHEET_ID_123/edit" {
 		t.Errorf("payload = %+v err=%v", p, err)
 	}
 }

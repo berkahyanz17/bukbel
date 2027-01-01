@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -42,6 +43,21 @@ type Payload struct {
 	Scale     int    `json:"scale"`
 	Digits    int    `json:"digits"` // decimals to display
 	Tx        []Tx   `json:"tx"`
+	// SheetURL is the link behind the "Open sheet" button. It travels inside
+	// the encrypted payload, so the public page never shows it before unlock.
+	SheetURL string `json:"sheet_url,omitempty"`
+}
+
+// Option changes how Build works.
+type Option func(*Payload)
+
+// WithSheetURL adds an "Open sheet" button for the spreadsheet with this id.
+func WithSheetURL(sheetID string) Option {
+	return func(p *Payload) {
+		if id := strings.TrimSpace(sheetID); id != "" {
+			p.SheetURL = "https://docs.google.com/spreadsheets/d/" + url.PathEscape(id) + "/edit"
+		}
+	}
 }
 
 // Stats describes what went into a build. It holds counts only.
@@ -140,7 +156,7 @@ func wholeNumber(s string) (int64, bool) {
 // Build reads the transactions tab, encrypts the payload and writes the
 // static site into outDir: index.html, data.enc.json, .nojekyll and
 // robots.txt. Plaintext transaction data exists only in memory.
-func Build(ctx context.Context, rd RowReader, outDir, passphrase string, now time.Time, indexHTML []byte) (Stats, error) {
+func Build(ctx context.Context, rd RowReader, outDir, passphrase string, now time.Time, indexHTML []byte, opts ...Option) (Stats, error) {
 	if strings.TrimSpace(outDir) == "" || filepath.Clean(outDir) == string(filepath.Separator) {
 		return Stats{}, errors.New("refusing to write to an empty or root output directory")
 	}
@@ -155,6 +171,9 @@ func Build(ctx context.Context, rd RowReader, outDir, passphrase string, now tim
 	payload, st, err := PayloadFromRows(rows, now)
 	if err != nil {
 		return st, err
+	}
+	for _, o := range opts {
+		o(&payload)
 	}
 	plain, err := json.Marshal(payload)
 	if err != nil {
