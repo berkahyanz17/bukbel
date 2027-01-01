@@ -64,6 +64,7 @@ type Result struct {
 	Skipped       int
 	Failed        int // fetch errors; retried next run
 	Recategorized int // old uncategorized rows given a category by your rules
+	Manual        int // rows imported from the manual tab
 }
 
 type unparsedRec struct {

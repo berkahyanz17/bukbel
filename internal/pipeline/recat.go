@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+	"time"
 
 	"bukbel/internal/category"
 	"bukbel/internal/sheets"
@@ -32,6 +33,15 @@ func (p *Pipeline) Run(ctx context.Context) (Result, error) {
 		defer func() { p.Cats = base }()
 	}
 	res, err := p.sync(ctx)
+	if base != nil && canEdit && ctx.Err() == nil {
+		n, merr := p.manual(ctx, ed, p.Cats, time.Now(), log)
+		res.Manual = n
+		if merr != nil {
+			log.Warn("manual entries failed; they are retried next run", "err", merr)
+		} else if n > 0 {
+			log.Info("imported manual entries", "rows", n, "dry_run", p.DryRun)
+		}
+	}
 	if base != nil && canEdit && ctx.Err() == nil {
 		n, rerr := p.recategorize(ctx, ed, p.Cats)
 		res.Recategorized = n

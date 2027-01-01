@@ -16,7 +16,12 @@ const (
 	TabUnparsed     = "unparsed"
 	TabSkipped      = "skipped"
 	TabCategories   = "categories" // user-owned: match, category
+	TabManual       = "manual"     // user-owned input: money that never reaches your email
 )
+
+// ManualHeader is the header row of the manual tab. You fill columns A-E;
+// the program writes F (status) and G (id) when it has imported a row.
+var ManualHeader = []any{"date", "amount", "type", "note", "category", "status", "id"}
 
 // TransactionsHeader is the header row of the transactions tab.
 var TransactionsHeader = []any{"gmail_id", "timestamp", "amount", "currency", "direction", "merchant", "category", "bank"}

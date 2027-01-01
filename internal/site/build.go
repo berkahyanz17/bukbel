@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -46,6 +47,9 @@ type Payload struct {
 	// SheetURL is the link behind the "Open sheet" button. It travels inside
 	// the encrypted payload, so the public page never shows it before unlock.
 	SheetURL string `json:"sheet_url,omitempty"`
+	// Repo ("owner/name") lets the "Sync now" button start the workflow. Also
+	// encrypted, so the page does not reveal it before unlock.
+	Repo string `json:"repo,omitempty"`
 }
 
 // Option changes how Build works.
@@ -56,6 +60,19 @@ func WithSheetURL(sheetID string) Option {
 	return func(p *Payload) {
 		if id := strings.TrimSpace(sheetID); id != "" {
 			p.SheetURL = "https://docs.google.com/spreadsheets/d/" + url.PathEscape(id) + "/edit"
+		}
+	}
+}
+
+var repoSlug = regexp.MustCompile(`^[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$`)
+
+// WithRepo enables the dashboard's "Sync now" button for this GitHub
+// repository ("owner/name"). Anything that is not a plain slug is ignored,
+// so running outside GitHub Actions simply leaves the button out.
+func WithRepo(repo string) Option {
+	return func(p *Payload) {
+		if r := strings.TrimSpace(repo); repoSlug.MatchString(r) && !strings.HasSuffix(r, "/.") && !strings.HasSuffix(r, "/..") {
+			p.Repo = r
 		}
 	}
 }

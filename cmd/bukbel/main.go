@@ -116,8 +116,8 @@ func runSync(ctx context.Context, cfg config.Config, args []string, log *slog.Lo
 
 	res, runErr := p.Run(ctx)
 	// Written even when the run failed part-way: rows may already be in the sheet.
-	// "added" also counts re-categorized rows, so the dashboard rebuilds for them.
-	if err := githubOutput("added", strconv.Itoa(res.Added+res.Recategorized)); err != nil {
+	// "added" also counts manual and re-categorized rows, so the dashboard rebuilds for them.
+	if err := githubOutput("added", strconv.Itoa(res.Added+res.Recategorized+res.Manual)); err != nil {
 		log.Warn("could not write GITHUB_OUTPUT", "err", err)
 	}
 	return runErr
@@ -154,7 +154,8 @@ func runSite(ctx context.Context, cfg config.Config, args []string, log *slog.Lo
 	doer := httpx.Default()
 	sa.Doer = doer
 	rd := &sheets.Client{Doer: doer, Tokens: sa, SheetID: cfg.SheetID}
-	st, err := site.Build(ctx, rd, *out, cfg.SitePassphrase, time.Now().In(cfg.Location), web.IndexHTML, site.WithSheetURL(cfg.SheetID))
+	st, err := site.Build(ctx, rd, *out, cfg.SitePassphrase, time.Now().In(cfg.Location), web.IndexHTML, site.WithSheetURL(cfg.SheetID),
+		site.WithRepo(os.Getenv("GITHUB_REPOSITORY")))
 	if err != nil {
 		return err
 	}

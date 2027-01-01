@@ -76,4 +76,4 @@ Run `go vet`, `gofmt -l .` and `go test ./...` before calling any change done.
 
 - `.env` is loaded by `internal/config/dotenv.go` (stdlib, no expansion, real env wins). Only `.env.example` (no values) may be committed. Parse errors must never echo the offending line.
 
-- Category edits: the program may only overwrite a transactions cell in column G whose value is exactly `uncategorized` (outgoing rows). Never touch user-edited cells. The `categories` and `summary` tabs belong to the user; the program only reads `categories`.
+- Category edits: the program may only overwrite a transactions cell in column G whose value is exactly `uncategorized` (outgoing rows). Never touch user-edited cells. The `categories` and `summary` tabs belong to the user; the program only reads `categories`. The `manual` tab is user input: the program reads A-E and writes only F (status) and G (id) of rows it imported. A row with an id in G is never imported again.

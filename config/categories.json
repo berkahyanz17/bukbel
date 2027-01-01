@@ -1,6 +1,7 @@
 [
   {"match": "transfer ke", "category": "transfer"},
   {"match": "top-up", "category": "e-wallet"},
+  {"match": "tarik tunai", "category": "cash"},
   {"match": "indomaret", "category": "grocery"},
   {"match": "alfamart", "category": "grocery"},
   {"match": "superindo", "category": "grocery"},

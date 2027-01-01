@@ -193,6 +193,7 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     <div class="brand">bukbel<small id="gen"></small></div>
     <div class="actions">
       <a class="btn hidden" id="sheet" href="#" target="_blank" rel="noopener noreferrer">Open sheet</a>
+      <button class="btn hidden" id="sync" type="button" title="Run the sync workflow now and reload the data">Sync now</button>
       <button class="btn" id="theme" type="button" aria-label="Toggle dark mode">Theme</button>
       <button class="btn hidden" id="lock" type="button">Lock</button>
     </div>
@@ -325,6 +326,7 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
   };
 
   /* ---------- data ---------- */
+  let repo = "";
   function ingest(data) {
     cur = data.currency || "IDR";
     scale = data.scale || 1;
@@ -337,6 +339,7 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     } else {
       sheetBtn.classList.add("hidden");
     }
+    repo = typeof data.repo === "string" && /^[\w-][\w.-]*\/(?!\.{1,2}$)[\w.-]+$/.test(data.repo) ? data.repo : "";
     state.months = new Map();
     for (const x of data.tx) {
       const k = x.t.slice(0, 7);
@@ -590,6 +593,7 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     $("#gate").classList.add("hidden");
     $("#app").classList.remove("hidden");
     $("#lock").classList.toggle("hidden", demo);
+    $("#sync").classList.toggle("hidden", demo || !repo);
     $("#demo").classList.toggle("hidden", !demo);
     $("#gen").textContent = data.generated ? "updated " + data.generated.slice(0, 16).replace("T", " ") : "";
     $("#foot").textContent = data.tx.length + " transactions · amounts in " + cur;
@@ -633,6 +637,73 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
     safe(() => sessionStorage.removeItem("bukbel-pass"));
     location.reload();
   });
+
+
+  /* ---------- sync now ---------- */
+  // Starts the "sync" workflow through the GitHub API with a fine-grained token
+  // (Actions: read and write, this repository only) that the user pastes once.
+  // The token stays in this browser's localStorage and is sent only to api.github.com.
+  const TOKEN_KEY = "bukbel-gh-token";
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const gh = (path, token, init) => fetch("https://api.github.com/repos/" + repo + path, {
+    ...init,
+    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", Authorization: "Bearer " + token, ...(init && init.headers) },
+  });
+  function syncLabel(text) { $("#sync").textContent = text; }
+
+  async function runSync() {
+    const btn = $("#sync");
+    let token = safe(() => localStorage.getItem(TOKEN_KEY));
+    if (!token) {
+      token = (prompt(
+        "Paste a GitHub fine-grained token for this repository with Actions: Read and write (nothing else).\n" +
+        "Create one at github.com/settings/personal-access-tokens/new. It is kept only in this browser.") || "").trim();
+      if (!token) return;
+      safe(() => localStorage.setItem(TOKEN_KEY, token));
+    }
+    btn.disabled = true;
+    try {
+      syncLabel("Starting…");
+      const t0 = Date.now() - 15000; // allow for clock skew
+      const r = await gh("/actions/workflows/sync.yml/dispatches", token, { method: "POST", body: JSON.stringify({ ref: "main" }) });
+      if (r.status === 401 || r.status === 403 || r.status === 404) {
+        safe(() => localStorage.removeItem(TOKEN_KEY));
+        throw new Error("Token rejected. Click again to paste a new one.");
+      }
+      if (r.status !== 204) throw new Error("GitHub answered " + r.status);
+
+      syncLabel("Syncing…");
+      let done = false;
+      for (let i = 0; i < 60 && !done; i++) { // up to ~6 minutes
+        await sleep(6000);
+        const q = await gh("/actions/workflows/sync.yml/runs?event=workflow_dispatch&per_page=5", token);
+        if (!q.ok) continue;
+        const runs = (await q.json()).workflow_runs || [];
+        const run = runs.find((x) => Date.parse(x.created_at) >= t0);
+        if (!run) continue;
+        if (run.status === "completed") {
+          if (run.conclusion !== "success") throw new Error("Workflow " + run.conclusion + ". Check the Actions tab.");
+          done = true;
+        }
+      }
+      if (!done) throw new Error("Still running. Reload in a minute.");
+
+      syncLabel("Loading…");
+      const pass = safe(() => sessionStorage.getItem("bukbel-pass"));
+      if (!pass) { location.reload(); return; }
+      show(await decrypt(pass), false);
+      syncLabel("Synced");
+      await sleep(2500);
+    } catch (ex) {
+      syncLabel("Sync failed");
+      btn.title = ex && ex.message ? ex.message : "Sync failed";
+      alert(btn.title);
+    } finally {
+      btn.disabled = false;
+      syncLabel("Sync now");
+    }
+  }
+  $("#sync").addEventListener("click", runSync);
 
   /* ---------- demo data (fake, deterministic) ---------- */
   function demoData() {

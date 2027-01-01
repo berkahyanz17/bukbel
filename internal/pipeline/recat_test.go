@@ -16,6 +16,7 @@ type editStore struct {
 	fakeStore
 	rows    map[string][][]string
 	updates []sheets.CellUpdate
+	marks   []sheets.CellUpdate // updates to the manual tab
 	readErr map[string]error
 }
 
@@ -27,10 +28,14 @@ func (s *editStore) ReadAll(_ context.Context, tab string) ([][]string, error) {
 }
 
 func (s *editStore) BatchUpdate(_ context.Context, tab string, ups []sheets.CellUpdate) error {
-	if tab != sheets.TabTransactions {
+	switch tab {
+	case sheets.TabTransactions:
+		s.updates = append(s.updates, ups...)
+	case sheets.TabManual:
+		s.marks = append(s.marks, ups...)
+	default:
 		return fmt.Errorf("unexpected tab %q", tab)
 	}
-	s.updates = append(s.updates, ups...)
 	return nil
 }
 
