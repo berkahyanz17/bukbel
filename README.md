@@ -155,6 +155,10 @@ Four icon buttons, each with a tooltip:
 - **Theme**: GitHub light and dark palettes; follows your system until you pick one.
 - **Lock**: forgets the passphrase and returns to the lock screen.
 
+### Charts
+
+The monthly chart shows two bars per month: spent (blue) and money in (gold), with a legend. Click a month to select it; its two values are labelled, and hovering shows both. The dashed line is your average monthly spending. The category breakdown covers spending only, because money in is one figure per month and would swamp the shares; income rows are still in the transactions table (category `income`).
+
 ### Transactions table
 
 Every column has its own filter: a date range, a merchant search, a category dropdown and a min/max amount. Click a column header to sort, or a category in the breakdown to filter by it. The month picker has an "All months" option to search everything. The counter shows "14 of 41" while filters are active, and the X clears them. On a phone the filters sit behind one Filters button and rows become cards.

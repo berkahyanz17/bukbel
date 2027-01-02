@@ -14,6 +14,7 @@
   --fg: #1f2328; --fg2: #656d76; --acc: #0969da; --accbg: rgba(9, 105, 218, 0.10); --accbar: rgba(9, 105, 218, 0.35);
   --good: #1a7f37; --bad: #cf222e; --goodbg: rgba(26, 127, 55, 0.12); --badbg: rgba(207, 34, 46, 0.10);
   --hover: #f3f4f6; --field: #ffffff;
+  --inc: #bf8700; --incbar: rgba(191, 135, 0, 0.40);
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -22,6 +23,7 @@
     --fg: #e6edf3; --fg2: #8b949e; --acc: #2f81f7; --accbg: rgba(56, 139, 253, 0.15); --accbar: rgba(56, 139, 253, 0.38);
     --good: #3fb950; --bad: #f85149; --goodbg: rgba(63, 185, 80, 0.12); --badbg: rgba(248, 81, 73, 0.12);
     --hover: #1c2128; --field: #0d1117;
+    --inc: #c8900f; --incbar: rgba(200, 144, 15, 0.40);
   }
 }
 :root[data-theme="dark"] {
@@ -30,6 +32,7 @@
   --fg: #e6edf3; --fg2: #8b949e; --acc: #2f81f7; --accbg: rgba(56, 139, 253, 0.15); --accbar: rgba(56, 139, 253, 0.38);
   --good: #3fb950; --bad: #f85149; --goodbg: rgba(63, 185, 80, 0.12); --badbg: rgba(248, 81, 73, 0.12);
   --hover: #1c2128; --field: #0d1117;
+  --inc: #c8900f; --incbar: rgba(200, 144, 15, 0.40);
 }
 
 * { box-sizing: border-box; }
@@ -80,6 +83,10 @@ body.locked .top { display: none; }
 .row2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
 .ch { padding: 16px 18px 8px; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; }
 .muted { color: var(--fg2); font-weight: 400; font-size: 12px; }
+.legend { display: flex; gap: 14px; color: var(--fg2); font-weight: 400; font-size: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--acc); }
+.legend i.inc { background: var(--inc); }
 
 #monthly { padding: 0 12px 12px; }
 #monthly svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -87,12 +94,16 @@ svg .gridline { stroke: var(--mut); stroke-width: 1; }
 svg .baseline { stroke: var(--border); stroke-width: 1; }
 svg .tick { fill: var(--fg2); font-size: 11px; }
 svg .vlabel { fill: var(--fg); font-size: 11px; font-weight: 600; }
+svg .vlabel.inc { fill: var(--inc); }
 svg .ref { stroke: var(--fg2); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
 svg .reflabel { fill: var(--fg2); font-size: 11px; }
 svg .bar { fill: var(--accbar); transition: fill .12s; }
+svg .bar.inc { fill: var(--incbar); }
 svg .col { cursor: pointer; outline: none; }
 svg .col:hover .bar, svg .col:focus .bar { fill: var(--acc); opacity: .75; }
+svg .col:hover .bar.inc, svg .col:focus .bar.inc { fill: var(--inc); opacity: .75; }
 svg .col.sel .bar { fill: var(--acc); opacity: 1; }
+svg .col.sel .bar.inc { fill: var(--inc); }
 svg .col .hit { fill: transparent; stroke: none; }
 svg .col:focus-visible .hit { stroke: var(--acc); stroke-width: 2; }
 
@@ -260,8 +271,8 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   </div>
 
   <div class="row2">
-    <div class="card"><div class="ch">Monthly spending</div><div id="monthly"></div><div class="sr" id="monthlyTable"></div></div>
-    <div class="card"><div class="ch">Categories <span class="muted" id="catSub"></span></div><div class="cats" id="cats"></div></div>
+    <div class="card"><div class="ch">Spent vs money in <span class="legend"><span><i></i>Spent</span><span><i class="inc"></i>Money in</span></span></div><div id="monthly"></div><div class="sr" id="monthlyTable"></div></div>
+    <div class="card"><div class="ch">Spending by category <span class="muted" id="catSub"></span></div><div class="cats" id="cats"></div></div>
   </div>
 
   <div class="card">
@@ -344,17 +355,18 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
   /* ---------- tooltip and toast ---------- */
   const tip = $("#tip");
-  function showTip(x, y, value, label) {
+  function showTip(x, y, value, label, extra) {
     tip.replaceChildren(el("div", { class: "tv", text: value }), el("div", { class: "tl", text: label }));
+    if (extra) tip.append(el("div", { class: "tl", text: extra }));
     tip.style.display = "block";
     const r = tip.getBoundingClientRect();
     tip.style.left = Math.min(Math.max(8, x + 14), innerWidth - r.width - 8) + "px";
     tip.style.top = Math.min(Math.max(8, y - r.height - 10), innerHeight - r.height - 8) + "px";
   }
   const hideTip = () => { tip.style.display = "none"; };
-  const showTipAt = (node, value, label) => {
+  const showTipAt = (node, value, label, extra) => {
     const b = node.getBoundingClientRect();
-    showTip(b.left + b.width / 2, b.top + 8, value, label);
+    showTip(b.left + b.width / 2, b.top + 8, value, label, extra);
   };
   let toastTimer = 0;
   function toast(text, isErr, ms) {
@@ -456,12 +468,12 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
     const list = keys.map(monthData);
     const W = Math.max(300, host.clientWidth - 24), H = innerWidth > 1000 ? 340 : 250;
     const narrow = W < 500;
-    const mg = { l: 46, r: narrow ? 12 : 78, t: 18, b: 28 };
+    const mg = { l: 46, r: narrow ? 12 : 96, t: 18, b: 28 };
     const iw = W - mg.l - mg.r, ih = H - mg.t - mg.b;
-    const { step, max } = niceScale(Math.max(...list.map((x) => x.spent), 1));
+    const { step, max } = niceScale(Math.max(...list.map((x) => Math.max(x.spent, x.income)), 1));
     const y = (v) => mg.t + ih - (v / max) * ih;
 
-    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Monthly spending for the last " + state.range + " months. Values are listed in the hidden table below." });
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Spent and money in per month for the last " + state.range + " months. Values are listed in the hidden table below." });
 
     for (let v = 0; v <= max + 1e-9; v += step) {
       const yy = y(v);
@@ -473,24 +485,23 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
     svg.append(svgEl("line", { class: "baseline", x1: mg.l, x2: mg.l + iw, y1: y(0), y2: y(0) }));
 
     const slot = iw / list.length;
-    const bw = Math.min(28, slot * 0.6);
+    const bw = Math.min(22, slot * 0.34), gap = 2;
+    const barPath = (x, yt, h) => {
+      const r = Math.min(4, h);
+      return `M${x},${yt + h} L${x},${yt + r} Q${x},${yt} ${x + r},${yt} L${x + bw - r},${yt} Q${x + bw},${yt} ${x + bw},${yt + r} L${x + bw},${yt + h} Z`;
+    };
     list.forEach((m, i) => {
-      const x = mg.l + i * slot + (slot - bw) / 2;
-      const h = (m.spent / max) * ih;
+      const x0 = mg.l + i * slot + (slot - (2 * bw + gap)) / 2; // the pair is centred in its slot
       const g = svgEl("g", {
         class: "col" + (m.key === state.sel ? " sel" : ""),
         tabindex: "0", role: "button",
-        "aria-label": monthLabel(m.key) + ": " + money(m.spent) + ", " + m.count + " transactions",
+        "aria-label": monthLabel(m.key) + ": spent " + money(m.spent) + " in " + m.count + " transactions, money in " + money(m.income),
         "aria-pressed": m.key === state.sel ? "true" : "false",
       });
       g.append(svgEl("rect", { class: "hit", x: mg.l + i * slot, y: mg.t, width: slot, height: ih + 4 }));
-      if (h > 0) {
-        const r = Math.min(4, h), yt = y(m.spent);
-        g.append(svgEl("path", {
-          class: "bar",
-          d: `M${x},${yt + h} L${x},${yt + r} Q${x},${yt} ${x + r},${yt} L${x + bw - r},${yt} Q${x + bw},${yt} ${x + bw},${yt + r} L${x + bw},${yt + h} Z`,
-        }));
-      }
+      const hs = (m.spent / max) * ih, hi = (m.income / max) * ih;
+      if (hs > 0) g.append(svgEl("path", { class: "bar", d: barPath(x0, y(m.spent), hs) }));
+      if (hi > 0) g.append(svgEl("path", { class: "bar inc", d: barPath(x0 + bw + gap, y(m.income), hi) }));
       const lx = mg.l + i * slot + slot / 2;
       const showLbl = slot >= 34 || i % 2 === (list.length - 1) % 2;
       if (showLbl) {
@@ -498,10 +509,11 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
         t.textContent = monthShort(m.key) + (m.key.endsWith("-01") || i === 0 ? " '" + m.key.slice(2, 4) : "");
         svg.append(t);
       }
-      const label = monthLabel(m.key) + " · " + m.count + " transactions";
-      g.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, money(m.spent), label));
+      const label = "Spent · " + monthLabel(m.key) + " · " + m.count + " transactions";
+      const extra = money(m.income) + " money in";
+      g.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, money(m.spent), label, extra));
       g.addEventListener("pointerleave", hideTip);
-      g.addEventListener("focus", () => showTipAt(g, money(m.spent), label));
+      g.addEventListener("focus", () => showTipAt(g, money(m.spent), label, extra));
       g.addEventListener("blur", hideTip);
       g.addEventListener("click", () => select(m.key));
       g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(m.key); } });
@@ -515,15 +527,24 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
       const t = narrow
         ? svgEl("text", { class: "reflabel", x: mg.l + iw, y: y(avg) - 5, "text-anchor": "end" })
         : svgEl("text", { class: "reflabel", x: mg.l + iw + 8, y: y(avg) + 4 });
-      t.textContent = "Avg " + compact(avg);
+      t.textContent = (narrow ? "Avg " : "Avg spent ") + compact(avg);
       svg.append(t);
     }
 
     const si = keys.indexOf(state.sel);
-    if (si >= 0 && list[si].spent > 0) {
-      const t = svgEl("text", { class: "vlabel", x: mg.l + si * slot + slot / 2, y: y(list[si].spent) - 6, "text-anchor": "middle" });
-      t.textContent = compact(list[si].spent);
-      svg.append(t);
+    if (si >= 0) {
+      const m = list[si], cx = mg.l + si * slot + slot / 2;
+      const roomy = slot >= 48; // both labels only when there is room; otherwise just spending
+      if (m.spent > 0) {
+        const t = svgEl("text", { class: "vlabel", x: roomy ? cx - 1 : cx, y: y(m.spent) - 6, "text-anchor": roomy ? "end" : "middle" });
+        t.textContent = compact(m.spent);
+        svg.append(t);
+      }
+      if (roomy && m.income > 0) {
+        const t = svgEl("text", { class: "vlabel inc", x: cx + 1, y: y(m.income) - 6, "text-anchor": "start" });
+        t.textContent = compact(m.income);
+        svg.append(t);
+      }
     }
     host.append(svg);
 
