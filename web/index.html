@@ -258,8 +258,8 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   <div class="bar" role="group" aria-label="Period">
     <select class="sel" id="month" aria-label="Month"></select>
     <div class="seg" role="group" aria-label="Chart range">
-      <button type="button" data-range="6" aria-pressed="false" aria-label="Last 6 months">6M</button>
-      <button type="button" data-range="12" aria-pressed="true" aria-label="Last 12 months">12M</button>
+      <button type="button" data-range="6" aria-pressed="true" aria-label="Last 6 months">6M</button>
+      <button type="button" data-range="12" aria-pressed="false" aria-label="Last 12 months">12M</button>
     </div>
   </div>
 
@@ -317,7 +317,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   const safe = (fn) => { try { return fn(); } catch { return null; } };
 
   const state = {
-    data: null, months: new Map(), all: null, sel: null, latest: null, range: 12, showAll: false,
+    data: null, months: new Map(), all: null, sel: null, latest: null, range: 6, showAll: false,
     f: { from: "", to: "", q: "", cat: "", min: "", max: "" },
     sort: { k: "t", d: -1 },
   };
